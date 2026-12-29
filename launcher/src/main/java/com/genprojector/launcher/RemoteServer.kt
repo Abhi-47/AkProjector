@@ -228,12 +228,22 @@ class RemoteServer(
                                 total += n
                             }
                         }
-                        // If user uploaded wallpaper.jpg with setWallpaper=1, apply it right away.
+                        // If user uploaded wallpaper.jpg with wallpaper=1, apply it right away.
                         if (query["wallpaper"] == "1") {
                             runCatching {
                                 val wpFile = File(context.filesDir, "custom_wallpaper.jpg")
                                 dest.copyTo(wpFile, overwrite = true)
                                 callbacks.onWallpaperChanged("custom")
+                            }
+                        }
+                        // If user uploaded a custom manual-focus chart image with focus=1, switch pattern & show it.
+                        if (query["focus"] == "1") {
+                            runCatching {
+                                val focusFile = File(context.filesDir, "custom_focus.jpg")
+                                dest.copyTo(focusFile, overwrite = true)
+                                context.getSharedPreferences(HomeActivity.PREFS, Context.MODE_PRIVATE)
+                                    .edit().putInt(HomeActivity.PREF_FOCUS_PATTERN, 2).apply()
+                                callbacks.onOpenFocus()
                             }
                         }
                         writeJson(out, 200, """{"ok":true,"path":${jsonStr(dest.absolutePath)},"bytes":$total}""")

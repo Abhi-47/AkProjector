@@ -119,9 +119,17 @@ object ProjectorApi {
         return runCatching { JSONObject(text).optLong("freeRamMb", -1L).takeIf { it >= 0 } }.getOrNull()
     }
 
-    fun uploadUri(context: Context, ip: String, uri: Uri, asWallpaper: Boolean = false): String? {
+    fun uploadUri(
+        context: Context,
+        ip: String,
+        uri: Uri,
+        asWallpaper: Boolean = false,
+        asFocusImage: Boolean = false
+    ): String? {
         val name = resolveFileName(context, uri)
-        val urlStr = "http://$ip:$HTTP_PORT/upload?name=${enc(name)}" + if (asWallpaper) "&wallpaper=1" else ""
+        val urlStr = "http://$ip:$HTTP_PORT/upload?name=${enc(name)}" +
+            (if (asWallpaper) "&wallpaper=1" else "") +
+            (if (asFocusImage) "&focus=1" else "")
         return try {
             val bytes = context.contentResolver.openInputStream(uri)?.use { it.readBytes() } ?: return null
             val conn = (URL(urlStr).openConnection() as HttpURLConnection).apply {

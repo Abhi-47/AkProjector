@@ -47,6 +47,7 @@ class HomeActivity : Activity(), RemoteServer.Callbacks {
         const val PREFS = "genproj_prefs"
         const val PREF_WALLPAPER = "wallpaper_id"
         const val PREF_STARTUP_FOCUS = "startup_focus"
+        const val PREF_FOCUS_PATTERN = "focus_pattern"
     }
 
     private data class AppEntry(
@@ -362,14 +363,15 @@ class HomeActivity : Activity(), RemoteServer.Callbacks {
             val icon = runCatching { ri.loadIcon(pm) }.getOrNull()
             val banner = runCatching { pm.getActivityBanner(ComponentName(pkg, cls)) ?: pm.getApplicationBanner(pkg) }.getOrNull()
             val prio = when (pkg) {
-                "com.android.vending" -> 0
-                "com.google.android.youtube.tv" -> 1
-                "org.videolan.vlc" -> 2
-                "com.netflix.mediaclient" -> 3
-                "com.yablio.sendfilestotv" -> 4
-                "com.btrelay.sender" -> 5
-                "com.newlink.filemanager" -> 6
-                "com.hisilicon.miracast" -> 7
+                "org.smarttube.stable", "com.teamsmart.videomanager.tv", "com.liskovsoft.smarttubetv.beta" -> 0
+                "com.android.vending" -> 1
+                "com.google.android.youtube.tv" -> 2
+                "org.videolan.vlc" -> 3
+                "com.netflix.mediaclient" -> 4
+                "com.yablio.sendfilestotv" -> 5
+                "com.btrelay.sender" -> 6
+                "com.newlink.filemanager" -> 7
+                "com.hisilicon.miracast" -> 8
                 else -> 20
             }
             found[pkg] = AppEntry(label, pkg, cls, icon, banner, prio)
@@ -404,6 +406,12 @@ class HomeActivity : Activity(), RemoteServer.Callbacks {
     private fun makeBannerTile(entry: AppEntry): FrameLayout {
         val card = FrameLayout(this).apply {
             background = tileStateBg(Color.argb(242, 248, 250, 252), Color.WHITE, 18)
+            outlineProvider = object : android.view.ViewOutlineProvider() {
+                override fun getOutline(view: View, outline: android.graphics.Outline) {
+                    outline.setRoundRect(0, 0, view.width, view.height, dp(18).toFloat())
+                }
+            }
+            clipToOutline = true
             isFocusable = true
             isClickable = true
             setOnClickListener { launchApp(entry) }

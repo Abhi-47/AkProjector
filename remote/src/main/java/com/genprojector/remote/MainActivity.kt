@@ -559,6 +559,17 @@ private fun FilesAndSetupTab(
             }
         }
     }
+    val focusPicker = rememberLauncherForActivityResult(ActivityResultContracts.GetContent()) { uri ->
+        if (uri != null && ip.isNotBlank()) {
+            scope.launch {
+                onBusy("Uploading focus image...")
+                val path = withContext(Dispatchers.IO) { ProjectorApi.uploadUri(context, ip, uri, asFocusImage = true) }
+                onBusy(null)
+                onToast(if (path != null) "Custom focus image active on projector!" else "Focus image upload failed")
+                onRefresh()
+            }
+        }
+    }
 
     Column(
         modifier = Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp),
@@ -576,6 +587,9 @@ private fun FilesAndSetupTab(
         }
         ActionCard("Upload Custom Wallpaper", "Choose any photo from your phone", Icons.Rounded.Wallpaper) {
             wpPicker.launch("image/*")
+        }
+        ActionCard("Upload Custom Focus Image", "Set your own sharpness chart & open it on projector", Icons.Rounded.CenterFocusStrong) {
+            focusPicker.launch("image/*")
         }
 
         // Built-in wallpaper selector
