@@ -1,5 +1,6 @@
 package com.genprojector.launcher
 
+import android.content.ContentValues
 import android.content.Context
 import android.content.Intent
 import android.content.pm.ApplicationInfo
@@ -9,6 +10,8 @@ import android.os.Build
 import android.os.Environment
 import android.os.StatFs
 import android.os.StrictMode
+import android.os.storage.StorageManager
+import android.provider.MediaStore
 import android.provider.Settings
 import android.webkit.MimeTypeMap
 import java.io.BufferedInputStream
@@ -102,37 +105,75 @@ class RemoteServer(
             }.getOrDefault("0.0.0.0")
         }
 
-        fun discoverStorageRoots(): List<StorageRoot> {
+        fun discoverStorageRoots(context: Context): List<StorageRoot> {
             val out = mutableListOf<StorageRoot>()
             val seen = HashSet<String>()
 
-            // USB drives first under /storage/* (excluding emulated, self, enc_emulated)
+            // 1. Official Android StorageManager volumes (reliable on Android 12 even when /storage isn't listable!)
             runCatching {
-                val storageDir = File("/storage")
-                val entries = storageDir.listFiles()?.sortedBy { it.name }.orEmpty()
-                for (dir in entries) {
-                    val name = dir.name
-                    if (!dir.isDirectory) continue
-                    if (name == "emulated" || name == "self" || name == "enc_emulated") continue
-                    val canon = runCatching { dir.canonicalPath }.getOrDefault(dir.absolutePath)
-                    if (!seen.add(canon)) continue
-                    val (freeMb, totalMb) = statMb(dir)
-                    val writable = probeWritable(dir)
-                    out.add(
-                        StorageRoot(
-                            id = "usb_$name",
-                            label = "USB ($name)",
-                            path = dir.absolutePath,
-                            freeMb = freeMb,
-                            totalMb = totalMb,
-                            writable = writable,
-                            isUsb = true
-                        )
-                    )
+                val sm = context.getSystemService(Context.STORAGE_SERVICE) as? StorageManager
+                sm?.storageVolumes?.forEach { vol ->
+                    val dir = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) vol.directory else null
+                    if (dir != null && dir.exists() && dir.isDirectory && !vol.isPrimary) {
+                        val canon = runCatching { dir.canonicalPath }.getOrDefault(dir.absolutePath)
+                        if (seen.add(canon)) {
+                            val (freeMb, totalMb) = statMb(dir)
+                            val desc = runCatching { vol.getDescription(context) }.getOrNull().orEmpty()
+                            val label = if (desc.isNotBlank() && !desc.equals("internal", ignoreCase = true)) {
+                                "USB: $desc"
+                            } else {
+                                "USB (${dir.name})"
+                            }
+                            out.add(
+                                StorageRoot(
+                                    id = "usb_${dir.name}",
+                                    label = label,
+                                    path = dir.absolutePath,
+                                    freeMb = freeMb,
+                                    totalMb = totalMb,
+                                    writable = true, // writable via direct IO or MediaStore fallback
+                                    isUsb = true
+                                )
+                            )
+                        }
+                    }
                 }
             }
 
-            // Internal storage
+            // 2. Fallback: parse /proc/mounts for /storage/<name> (handles vendor-mounted exFAT/FAT32 drives)
+            runCatching {
+                File("/proc/mounts").forEachLine { line ->
+                    val cols = line.split(' ')
+                    if (cols.size >= 2) {
+                        val mp = cols[1]
+                        if (mp.startsWith("/storage/") && mp.count { it == '/' } == 2) {
+                            val name = mp.substringAfterLast('/')
+                            if (name != "emulated" && name != "self" && name != "enc_emulated") {
+                                val dir = File(mp)
+                                if (dir.exists() && dir.isDirectory) {
+                                    val canon = runCatching { dir.canonicalPath }.getOrDefault(dir.absolutePath)
+                                    if (seen.add(canon)) {
+                                        val (freeMb, totalMb) = statMb(dir)
+                                        out.add(
+                                            StorageRoot(
+                                                id = "usb_$name",
+                                                label = "USB ($name)",
+                                                path = dir.absolutePath,
+                                                freeMb = freeMb,
+                                                totalMb = totalMb,
+                                                writable = true,
+                                                isUsb = true
+                                            )
+                                        )
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+
+            // 3. Internal storage
             val internal = Environment.getExternalStorageDirectory()
             val intCanon = runCatching { internal.canonicalPath }.getOrDefault(internal.absolutePath)
             if (seen.add(intCanon)) {
@@ -263,7 +304,7 @@ class RemoteServer(
                 when (path) {
                     "/", "/index.html" -> writeHtml(out, WEB_FILE_MANAGER_HTML)
                     "/status" -> {
-                        val roots = discoverStorageRoots()
+                        val roots = discoverStorageRoots(context)
                         val usb = roots.firstOrNull { it.isUsb }
                         val defaultDir = preferredUploadDir(roots)
                         val btRun = LocalAdb.isBtRelayRunning()
@@ -347,7 +388,7 @@ class RemoteServer(
                         val destDir = when {
                             dirParam.isNotBlank() -> validateAllowedPath(dirParam)?.takeIf { it.isDirectory || it.mkdirs() }
                             isSpecial -> File(context.filesDir, "media").apply { mkdirs() }
-                            else -> preferredUploadDir(discoverStorageRoots())
+                            else -> preferredUploadDir(discoverStorageRoots(context))
                         } ?: File(context.filesDir, "uploads").apply { mkdirs() }
 
                         val dest = File(destDir, safeName)
@@ -374,7 +415,7 @@ class RemoteServer(
 
                     // ========== FULL WI-FI FILE MANAGER API ==========
                     "/fs/roots" -> {
-                        val roots = discoverStorageRoots()
+                        val roots = discoverStorageRoots(context)
                         val sb = StringBuilder("""{"ok":true,"roots":[""")
                         roots.forEachIndexed { i, r ->
                             if (i > 0) sb.append(',')
@@ -385,7 +426,7 @@ class RemoteServer(
                     }
                     "/fs/list" -> {
                         val reqPath = query["path"].orEmpty().ifBlank {
-                            discoverStorageRoots().firstOrNull()?.path ?: Environment.getExternalStorageDirectory().absolutePath
+                            discoverStorageRoots(context).firstOrNull()?.path ?: Environment.getExternalStorageDirectory().absolutePath
                         }
                         val dir = validateAllowedPath(reqPath)
                         if (dir == null || !dir.exists() || !dir.isDirectory) {
@@ -407,7 +448,7 @@ class RemoteServer(
                             writeJson(out, 405, """{"ok":false,"error":"POST required"}""")
                             return
                         }
-                        val dirParam = query["dir"].orEmpty().ifBlank { preferredUploadDir(discoverStorageRoots()).absolutePath }
+                        val dirParam = query["dir"].orEmpty().ifBlank { preferredUploadDir(discoverStorageRoots(context)).absolutePath }
                         val safeName = sanitizeName(query["name"].orEmpty().ifBlank { "file_${System.currentTimeMillis()}" })
                         val dir = validateAllowedPath(dirParam)
                         if (dir == null || (!dir.exists() && !dir.mkdirs()) || !dir.isDirectory) {
@@ -453,7 +494,7 @@ class RemoteServer(
                             writeJson(out, 400, """{"ok":false,"error":"Refused or missing path"}""")
                             return
                         }
-                        val ok = runCatching { target.deleteRecursively() }.getOrDefault(false)
+                        val ok = runCatching { deleteWithFallback(target) }.getOrDefault(false)
                         writeJson(out, if (ok) 200 else 500, """{"ok":$ok}""")
                     }
                     "/fs/copy" -> {
@@ -487,7 +528,7 @@ class RemoteServer(
                             if (src.renameTo(dst)) true
                             else {
                                 copyRecursive(src, dst)
-                                src.deleteRecursively()
+                                deleteWithFallback(src)
                             }
                         }.getOrDefault(false)
                         writeJson(out, if (ok) 200 else 500, """{"ok":$ok,"path":${jsonStr(dst.absolutePath)}}""")
@@ -520,7 +561,7 @@ class RemoteServer(
     private fun preferredUploadDir(roots: List<StorageRoot>): File {
         val usb = roots.firstOrNull { it.isUsb && it.writable }
         if (usb != null) {
-            val d = File(usb.path, "GenProjector")
+            val d = File(usb.path, "Download/GenProjector")
             if (d.exists() || d.mkdirs()) return d
             return File(usb.path)
         }
@@ -529,11 +570,88 @@ class RemoteServer(
         return context.getExternalFilesDir(null) ?: context.filesDir
     }
 
+    /**
+     * Resolves (mediaStoreVolumeName, volumeRootPath) for an external USB drive so we can
+     * bypass Android 12 exFAT FUSE EPERM on open(O_CREAT) / delete() using official MediaStore.
+     */
+    private fun findUsbVolume(file: File): Pair<String, String>? {
+        return runCatching {
+            val p = file.canonicalPath
+            val sm = context.getSystemService(Context.STORAGE_SERVICE) as? StorageManager ?: return null
+            for (vol in sm.storageVolumes) {
+                if (vol.isPrimary) continue
+                val dir = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) vol.directory else null
+                val root = dir?.canonicalPath ?: continue
+                if (p == root || p.startsWith("$root/")) {
+                    val vName = (if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) vol.mediaStoreVolumeName else null)
+                        ?: vol.uuid?.lowercase()
+                        ?: continue
+                    return vName.lowercase() to root
+                }
+            }
+            null
+        }.getOrNull()
+    }
+
+    private fun openWriteStream(dest: File): java.io.OutputStream {
+        // Fast path: direct FileOutputStream (always works on internal storage & permissive USB).
+        return try {
+            FileOutputStream(dest)
+        } catch (directErr: Exception) {
+            val vol = findUsbVolume(dest) ?: throw directErr
+            val (volName, volRoot) = vol
+            val relParent = dest.parentFile?.canonicalPath.orEmpty()
+                .removePrefix(volRoot)
+                .trim('/')
+            val relPath = if (relParent.isEmpty()) "Download/" else "$relParent/"
+            val collection = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q && relPath.startsWith("Download")) {
+                MediaStore.Downloads.getContentUri(volName)
+            } else {
+                MediaStore.Files.getContentUri(volName)
+            }
+            // Remove existing row if overwriting
+            runCatching {
+                context.contentResolver.delete(
+                    collection,
+                    "${MediaStore.MediaColumns.RELATIVE_PATH}=? AND ${MediaStore.MediaColumns.DISPLAY_NAME}=?",
+                    arrayOf(relPath, dest.name)
+                )
+            }
+            val cv = ContentValues().apply {
+                put(MediaStore.MediaColumns.DISPLAY_NAME, dest.name)
+                put(MediaStore.MediaColumns.MIME_TYPE, guessMime(dest.name))
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+                    put(MediaStore.MediaColumns.RELATIVE_PATH, relPath)
+                }
+            }
+            val uri = context.contentResolver.insert(collection, cv)
+                ?: throw directErr
+            context.contentResolver.openOutputStream(uri, "w")
+                ?: throw directErr
+        }
+    }
+
+    private fun deleteWithFallback(target: File): Boolean {
+        if (target.deleteRecursively()) return true
+        val vol = findUsbVolume(target) ?: return false
+        val (volName, _) = vol
+        val p = runCatching { target.canonicalPath }.getOrDefault(target.absolutePath)
+        val uri = MediaStore.Files.getContentUri(volName)
+        val rows = runCatching {
+            context.contentResolver.delete(
+                uri,
+                "${MediaStore.MediaColumns.DATA}=? OR ${MediaStore.MediaColumns.DATA} LIKE ?",
+                arrayOf(p, "$p/%")
+            )
+        }.getOrDefault(0)
+        return rows > 0 || !target.exists()
+    }
+
     private fun streamBodyToFile(input: BufferedInputStream, dest: File, contentLength: Long, chunked: Boolean): Long {
         var total = 0L
         val buf = ByteArray(32 * 1024)
         dest.parentFile?.mkdirs()
-        FileOutputStream(dest).use { fos ->
+        openWriteStream(dest).use { fos ->
             if (chunked) {
                 while (true) {
                     val szLine = readAsciiLine(input)?.trim()?.substringBefore(';') ?: break
@@ -618,7 +736,7 @@ class RemoteServer(
         } else {
             dst.parentFile?.mkdirs()
             FileInputStream(src).use { input ->
-                FileOutputStream(dst).use { out ->
+                openWriteStream(dst).use { out ->
                     val buf = ByteArray(32 * 1024)
                     while (true) {
                         val n = input.read(buf)
