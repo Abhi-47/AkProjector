@@ -1,0 +1,4 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="home_guard_desc">Redirects the HOME button from the stock launcher straight to GenProjector safely without disabling system packages.</string>
+</resources>

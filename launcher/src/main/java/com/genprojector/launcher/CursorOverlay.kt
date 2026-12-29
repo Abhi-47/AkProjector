@@ -87,6 +87,11 @@ class CursorOverlay(private val context: Context) {
                         val x = parts.getOrNull(1)?.toFloatOrNull()?.toInt() ?: continue
                         val y = parts.getOrNull(2)?.toFloatOrNull()?.toInt() ?: continue
                         mainHandler.post { clickInternal(x, y) }
+                        // Execute the real click directly on the projector via localhost ADB (:5555)
+                        // so taps are 100% reliable without fragile phone-side persistent shell pipes.
+                        Thread({
+                            runCatching { LocalAdb.runShell("input tap $x $y", timeoutMs = 2000) }
+                        }, "GenProjTap").start()
                     }
                     "H" -> mainHandler.post { hideInternal() }
                 }

@@ -213,7 +213,7 @@ class RemoteServer(
     }
 
     private val running = AtomicBoolean(false)
-    private val executor = Executors.newFixedThreadPool(8)
+    private val executor = Executors.newFixedThreadPool(4)
     private var serverSocket: ServerSocket? = null
 
     fun start() {

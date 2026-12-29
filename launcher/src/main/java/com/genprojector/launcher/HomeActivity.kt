@@ -326,8 +326,16 @@ class HomeActivity : Activity(), RemoteServer.Callbacks {
 
     private fun applyWallpaper() {
         val id = getWallpaperId()
+        // Decode wallpapers as RGB_565 (~4-8 MB instead of ~35 MB ARGB_8888) to keep projector snappy.
+        val opts = BitmapFactory.Options().apply {
+            inPreferredConfig = android.graphics.Bitmap.Config.RGB_565
+            inSampleSize = 2
+        }
         when (id) {
-            "silk" -> wallpaperView.setImageResource(R.drawable.wp_silk)
+            "silk" -> {
+                val bmp = runCatching { BitmapFactory.decodeResource(resources, R.drawable.wp_silk, opts) }.getOrNull()
+                if (bmp != null) wallpaperView.setImageBitmap(bmp) else wallpaperView.setImageResource(R.drawable.wp_silk)
+            }
             "dark" -> {
                 wallpaperView.setImageDrawable(null)
                 wallpaperView.setBackgroundColor(Color.parseColor("#080D16"))
@@ -335,15 +343,19 @@ class HomeActivity : Activity(), RemoteServer.Callbacks {
             "custom" -> {
                 val f = File(filesDir, "custom_wallpaper.jpg")
                 if (f.exists()) {
-                    val bmp = runCatching { BitmapFactory.decodeFile(f.absolutePath) }.getOrNull()
+                    val bmp = runCatching { BitmapFactory.decodeFile(f.absolutePath, opts) }.getOrNull()
                     if (bmp != null) {
                         wallpaperView.setImageDrawable(BitmapDrawable(resources, bmp))
                         return
                     }
                 }
-                wallpaperView.setImageResource(R.drawable.wp_alpine)
+                val bmp = runCatching { BitmapFactory.decodeResource(resources, R.drawable.wp_alpine, opts) }.getOrNull()
+                if (bmp != null) wallpaperView.setImageBitmap(bmp) else wallpaperView.setImageResource(R.drawable.wp_alpine)
             }
-            else -> wallpaperView.setImageResource(R.drawable.wp_alpine)
+            else -> {
+                val bmp = runCatching { BitmapFactory.decodeResource(resources, R.drawable.wp_alpine, opts) }.getOrNull()
+                if (bmp != null) wallpaperView.setImageBitmap(bmp) else wallpaperView.setImageResource(R.drawable.wp_alpine)
+            }
         }
     }
 
@@ -374,7 +386,7 @@ class HomeActivity : Activity(), RemoteServer.Callbacks {
             val icon = runCatching { ri.loadIcon(pm) }.getOrNull()
             val banner = runCatching { pm.getActivityBanner(ComponentName(pkg, cls)) ?: pm.getApplicationBanner(pkg) }.getOrNull()
             val prio = when (pkg) {
-                "org.smarttube.stable", "com.teamsmart.videomanager.tv", "com.liskovsoft.smarttubetv.beta" -> 0
+                "io.gh.reisxd.tizentube.cobalt", "org.smarttube.stable", "com.teamsmart.videomanager.tv" -> 0
                 "com.android.vending" -> 1
                 "com.google.android.youtube.tv" -> 2
                 "org.videolan.vlc" -> 3

@@ -642,13 +642,9 @@ private fun TrackpadTab(
                                         if (cursorMode) {
                                             val x = cursorX.roundToInt()
                                             val y = cursorY.roundToInt()
+                                            // CursorOverlay executes `input tap x y` directly on the projector
+                                            // when `C x y` arrives (100% reliable, zero phone-side shell races).
                                             sendCursor("C $x $y")
-                                            sendShell("input touchscreen tap $x $y")
-                                            val now = SystemClock.uptimeMillis()
-                                            if (now - lastTapMs < 320L) {
-                                                sendShell("input touchscreen tap $x $y")
-                                            }
-                                            lastTapMs = now
                                         } else {
                                             onKey(23) // OK
                                         }
@@ -796,7 +792,6 @@ private fun TrackpadTab(
                             val x = cursorX.roundToInt()
                             val y = cursorY.roundToInt()
                             sendCursor("C $x $y")
-                            sendShell("input touchscreen tap $x $y")
                         } else onKey(23)
                     },
                 contentAlignment = Alignment.Center
