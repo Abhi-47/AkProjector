@@ -48,6 +48,8 @@ class HomeActivity : Activity(), RemoteServer.Callbacks {
         const val PREF_WALLPAPER = "wallpaper_id"
         const val PREF_STARTUP_FOCUS = "startup_focus"
         const val PREF_FOCUS_PATTERN = "focus_pattern"
+        const val PREF_BTRELAY_AUTOSTART = "btrelay_autostart"
+        const val PREF_AUTO_HOME = "auto_home_on_boot"
     }
 
     private data class AppEntry(
@@ -77,6 +79,11 @@ class HomeActivity : Activity(), RemoteServer.Callbacks {
         loadAppsAndRenderDock()
 
         remoteServer = RemoteServer(this, this).also { it.start() }
+
+        // Safely auto-start BtRelay uid=2000 capture daemon on a background thread (zero boot risk).
+        if (getBtRelayAutoStart()) {
+            Thread({ runCatching { LocalAdb.ensureBtRelayRunning() } }, "GenProjBtStart").start()
+        }
 
         val showFocusOnStart = getSharedPreferences(PREFS, Context.MODE_PRIVATE)
             .getBoolean(PREF_STARTUP_FOCUS, true)
@@ -623,11 +630,28 @@ class HomeActivity : Activity(), RemoteServer.Callbacks {
         getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().putBoolean(PREF_STARTUP_FOCUS, enabled).apply()
     }
 
+    override fun onBtRelayAutoStartChanged(enabled: Boolean) {
+        getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().putBoolean(PREF_BTRELAY_AUTOSTART, enabled).apply()
+        if (enabled) {
+            Thread({ runCatching { LocalAdb.ensureBtRelayRunning() } }, "GenProjBtStart").start()
+        }
+    }
+
+    override fun onAutoHomeChanged(enabled: Boolean) {
+        getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().putBoolean(PREF_AUTO_HOME, enabled).apply()
+    }
+
     override fun getWallpaperId(): String =
         getSharedPreferences(PREFS, Context.MODE_PRIVATE).getString(PREF_WALLPAPER, "alpine") ?: "alpine"
 
     override fun getStartupFocus(): Boolean =
         getSharedPreferences(PREFS, Context.MODE_PRIVATE).getBoolean(PREF_STARTUP_FOCUS, true)
+
+    override fun getBtRelayAutoStart(): Boolean =
+        getSharedPreferences(PREFS, Context.MODE_PRIVATE).getBoolean(PREF_BTRELAY_AUTOSTART, true)
+
+    override fun getAutoHome(): Boolean =
+        getSharedPreferences(PREFS, Context.MODE_PRIVATE).getBoolean(PREF_AUTO_HOME, true)
 
     override fun getFreeRamMb(): Long {
         val am = getSystemService(Context.ACTIVITY_SERVICE) as? ActivityManager ?: return 0L

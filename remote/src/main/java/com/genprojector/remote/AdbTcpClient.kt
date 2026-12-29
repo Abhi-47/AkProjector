@@ -9,10 +9,12 @@ import java.nio.ByteOrder
 import java.nio.charset.StandardCharsets
 
 /**
- * Minimal pure-Kotlin ADB-over-TCP client (port 5555) for userdebug projectors (e.g. Hi3751V350)
+ * Pure-Kotlin ADB-over-TCP client (port 5555) for userdebug projectors (e.g. Hi3751V350)
  * where adbd accepts unauthenticated shell connections without RSA pairing.
- * Enables real system-wide D-pad/Volume/Back/Home/Text injection into any app (VLC, YouTube,
- * Netflix, Settings) and 1-tap silent app disable/enable/uninstall from the phone remote.
+ *
+ * Supports:
+ *  - One-shot commands (keyevent, text, app disable/enable/uninstall, wm size)
+ *  - Persistent shell session for smooth low-latency Trackpad mouse movement & clicks
  */
 object AdbTcpClient {
     private const val A_CNXN = 0x4e584e43
@@ -29,12 +31,12 @@ object AdbTcpClient {
     fun runShell(host: String, command: String, port: Int = 5555, timeoutMs: Int = 3500): Result {
         return try {
             Socket().use { sock ->
+                sock.tcpNoDelay = true
                 sock.connect(InetSocketAddress(host, port), timeoutMs)
                 sock.soTimeout = timeoutMs
                 val input = DataInputStream(sock.getInputStream())
                 val out = sock.getOutputStream()
 
-                // CNXN handshake
                 val banner = "host::genprojector-remote\u0000".toByteArray(StandardCharsets.UTF_8)
                 writePacket(out, A_CNXN, A_VERSION, MAX_DATA, banner)
                 val cnxn = readPacket(input) ?: return Result(false, "No CNXN response")
@@ -45,7 +47,6 @@ object AdbTcpClient {
                     return Result(false, "Unexpected ADB cmd: ${cnxn.cmd}")
                 }
 
-                // OPEN shell:<cmd>
                 val localId = 1
                 val dest = "shell:$command\u0000".toByteArray(StandardCharsets.UTF_8)
                 writePacket(out, A_OPEN, localId, 0, dest)
@@ -55,9 +56,7 @@ object AdbTcpClient {
                 while (true) {
                     val pkt = readPacket(input) ?: break
                     when (pkt.cmd) {
-                        A_OKAY -> {
-                            if (remoteId == 0) remoteId = pkt.arg0
-                        }
+                        A_OKAY -> if (remoteId == 0) remoteId = pkt.arg0
                         A_WRTE -> {
                             if (pkt.payload.isNotEmpty()) {
                                 sb.append(String(pkt.payload, StandardCharsets.UTF_8))
@@ -78,6 +77,118 @@ object AdbTcpClient {
         } catch (e: Exception) {
             Result(false, e.message ?: "ADB connection failed")
         }
+    }
+
+    /**
+     * Keeps a single interactive `shell:` stream open so Trackpad mouse moves and taps
+     * feel immediate without reconnecting TCP on every gesture frame.
+     */
+    class PersistentShell(private val host: String, private val port: Int = 5555) {
+        private var socket: Socket? = null
+        private var input: DataInputStream? = null
+        private var out: OutputStream? = null
+        private val localId = 2
+        private var remoteId = 0
+        @Volatile private var connected = false
+        private val lock = Any()
+
+        fun ensureConnected(): Boolean {
+            synchronized(lock) {
+                if (connected && socket?.isClosed == false) return true
+                closeLocked()
+                return try {
+                    val sock = Socket().apply {
+                        tcpNoDelay = true
+                        connect(InetSocketAddress(host, port), 2500)
+                        soTimeout = 2500
+                    }
+                    val inp = DataInputStream(sock.getInputStream())
+                    val output = sock.getOutputStream()
+
+                    val banner = "host::genproj-pad\u0000".toByteArray(StandardCharsets.UTF_8)
+                    writePacket(output, A_CNXN, A_VERSION, MAX_DATA, banner)
+                    val cnxn = readPacket(inp) ?: return false
+                    if (cnxn.cmd != A_CNXN) return false
+
+                    writePacket(output, A_OPEN, localId, 0, "shell:\u0000".toByteArray(StandardCharsets.UTF_8))
+                    val okay = readPacket(inp) ?: return false
+                    if (okay.cmd != A_OKAY) return false
+                    remoteId = okay.arg0
+                    // Keep persistent shell open indefinitely between trackpad gestures.
+                    runCatching { sock.soTimeout = 0 }
+                    socket = sock
+                    input = inp
+                    out = output
+                    connected = true
+
+                    // Drain shell prompt/output packets in background so adbd never stalls.
+                    Thread({
+                        try {
+                            while (connected) {
+                                val p = readPacket(inp) ?: break
+                                if (p.cmd == A_WRTE) {
+                                    synchronized(lock) {
+                                        if (connected && out != null) {
+                                            runCatching { writePacket(out!!, A_OKAY, localId, p.arg0, ByteArray(0)) }
+                                        }
+                                    }
+                                } else if (p.cmd == A_CLSE) {
+                                    break
+                                }
+                            }
+                        } catch (_: Exception) {
+                        } finally {
+                            synchronized(lock) { closeLocked() }
+                        }
+                    }, "GenPadAdbRead").apply { isDaemon = true; start() }
+                    true
+                } catch (_: Exception) {
+                    closeLocked()
+                    false
+                }
+            }
+        }
+
+        fun sendLine(cmd: String): Boolean {
+            if (!ensureConnected()) return false
+            synchronized(lock) {
+                val o = out ?: return false
+                return try {
+                    val bytes = "$cmd\n".toByteArray(StandardCharsets.UTF_8)
+                    writePacket(o, A_WRTE, localId, remoteId, bytes)
+                    true
+                } catch (_: Exception) {
+                    closeLocked()
+                    false
+                }
+            }
+        }
+
+        fun close() {
+            synchronized(lock) { closeLocked() }
+        }
+
+        private fun closeLocked() {
+            connected = false
+            runCatching { socket?.close() }
+            socket = null
+            input = null
+            out = null
+            remoteId = 0
+        }
+    }
+
+    fun getScreenSize(host: String): Pair<Int, Int> {
+        val r = runShell(host, "wm size", timeoutMs = 2500)
+        if (r.ok) {
+            val match = Regex("(\\d{3,4})x(\\d{3,4})").findAll(r.output).lastOrNull()
+            if (match != null) {
+                val w = match.groupValues[1].toIntOrNull()
+                val h = match.groupValues[2].toIntOrNull()
+                if (w != null && h != null && w >= 640 && h >= 480) return w to h
+            }
+        }
+        return 1920 to 1080
     }
 
     fun sendKey(host: String, keyCode: Int): Result = runShell(host, "input keyevent $keyCode")
@@ -117,8 +228,8 @@ object AdbTcpClient {
             val arg0 = bb.int
             val arg1 = bb.int
             val len = bb.int
-            bb.int // checksum
-            bb.int // magic
+            bb.int
+            bb.int
             val payload = if (len in 1..65536) {
                 ByteArray(len).also { input.readFully(it) }
             } else {
