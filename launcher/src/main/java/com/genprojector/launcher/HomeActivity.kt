@@ -69,6 +69,7 @@ class HomeActivity : Activity(), RemoteServer.Callbacks {
     private lateinit var metaView: TextView
 
     private var remoteServer: RemoteServer? = null
+    private var cursorOverlay: CursorOverlay? = null
     private var startupFocusShown = false
     private var cachedApps: List<AppEntry> = emptyList()
 
@@ -79,6 +80,7 @@ class HomeActivity : Activity(), RemoteServer.Callbacks {
         loadAppsAndRenderDock()
 
         remoteServer = RemoteServer(this, this).also { it.start() }
+        cursorOverlay = CursorOverlay(applicationContext).also { it.start() }
 
         // Safely auto-start BtRelay uid=2000 capture daemon on a background thread (zero boot risk).
         if (getBtRelayAutoStart()) {
@@ -101,6 +103,8 @@ class HomeActivity : Activity(), RemoteServer.Callbacks {
     }
 
     override fun onDestroy() {
+        cursorOverlay?.stop()
+        cursorOverlay = null
         remoteServer?.stop()
         remoteServer = null
         super.onDestroy()

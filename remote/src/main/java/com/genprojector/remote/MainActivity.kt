@@ -39,6 +39,7 @@ import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.input.pointer.positionChange
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
@@ -282,6 +283,22 @@ private fun GenRemoteApp() {
                 ) {
                     Column(modifier = Modifier.weight(1f)) {
                         Row(verticalAlignment = Alignment.CenterVertically) {
+                            // Mini brand logo matching the adaptive launcher icon
+                            Box(
+                                modifier = Modifier
+                                    .size(28.dp)
+                                    .clip(RoundedCornerShape(8.dp))
+                                    .background(GenTheme.HeroGradient),
+                                contentAlignment = Alignment.Center
+                            ) {
+                                Icon(
+                                    Icons.Rounded.SettingsRemote,
+                                    contentDescription = null,
+                                    tint = Color.White,
+                                    modifier = Modifier.size(17.dp)
+                                )
+                            }
+                            Spacer(Modifier.width(8.dp))
                             Text("Gen", color = GenTheme.TextPrimary, fontSize = 20.sp, fontWeight = FontWeight.Bold)
                             Text("Remote", color = GenTheme.AccentCyan, fontSize = 20.sp, fontWeight = FontWeight.Bold)
                             Spacer(Modifier.width(8.dp))
@@ -525,16 +542,33 @@ private fun TrackpadTab(
 ) {
     val scope = rememberCoroutineScope()
     val haptic = LocalHapticFeedback.current
-    var cursorMode by remember { mutableStateOf(true) } // true = mouse cursor, false = swipe D-Pad
-    var sensitivity by remember { mutableFloatStateOf(1.6f) }
+    val density = LocalDensity.current
+    var cursorMode by remember { mutableStateOf(true) } // true = visible mouse cursor, false = swipe D-Pad
+    var sensitivity by remember { mutableFloatStateOf(1.0f) }
     var cursorX by remember(screenWidth) { mutableFloatStateOf(screenWidth / 2f) }
     var cursorY by remember(screenHeight) { mutableFloatStateOf(screenHeight / 2f) }
     var dotPos by remember { mutableStateOf(Offset.Unspecified) }
     var lastTapMs by remember { mutableLongStateOf(0L) }
 
     val shell = remember(ip) { if (ip.isNotBlank()) AdbTcpClient.PersistentShell(ip) else null }
-    DisposableEffect(shell) {
-        onDispose { shell?.close() }
+
+    fun sendCursor(cmd: String) {
+        if (ip.isBlank()) return
+        scope.launch(Dispatchers.IO) { ProjectorApi.sendCursorUdp(ip, cmd) }
+    }
+
+    // Show cursor arrow centered briefly when opening Trackpad in Cursor mode, and hide on exit.
+    LaunchedEffect(ip, cursorMode) {
+        if (ip.isNotBlank()) {
+            if (cursorMode) sendCursor("M ${cursorX.roundToInt()} ${cursorY.roundToInt()}")
+            else sendCursor("H")
+        }
+    }
+    DisposableEffect(shell, ip) {
+        onDispose {
+            if (ip.isNotBlank()) sendCursor("H")
+            shell?.close()
+        }
     }
 
     fun sendShell(cmd: String) {
@@ -584,6 +618,10 @@ private fun TrackpadTab(
                     .glassSurface(RoundedCornerShape(26.dp), accentBorder = true)
                     .pointerInput(ip, cursorMode, sensitivity, screenWidth, screenHeight) {
                         var lastSendMs = 0L
+                        var lastSwipeFireMs = 0L
+                        val swipeStepPx = with(density) {
+                            (78.dp.toPx() / sensitivity.coerceIn(0.5f, 2.0f)).coerceIn(120f, 440f)
+                        }
                         awaitEachGesture {
                             val down = awaitFirstDown(requireUnconsumed = false)
                             dotPos = down.position
@@ -592,27 +630,29 @@ private fun TrackpadTab(
                             var totalMove = 0f
                             var swipeAccumX = 0f
                             var swipeAccumY = 0f
+                            var firedSwipeDuringDrag = false
 
                             while (true) {
                                 val event = awaitPointerEvent()
                                 val change = event.changes.firstOrNull { it.id == down.id } ?: break
                                 if (!change.pressed) {
                                     val elapsed = SystemClock.uptimeMillis() - downTime
-                                    if (totalMove < 18f && elapsed < 260L) {
+                                    if (totalMove < 22f && elapsed < 280L) {
                                         haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
                                         if (cursorMode) {
                                             val x = cursorX.roundToInt()
                                             val y = cursorY.roundToInt()
-                                            sendShell("input mouse tap $x $y")
+                                            sendCursor("C $x $y")
+                                            sendShell("input touchscreen tap $x $y")
                                             val now = SystemClock.uptimeMillis()
                                             if (now - lastTapMs < 320L) {
-                                                sendShell("input mouse tap $x $y")
+                                                sendShell("input touchscreen tap $x $y")
                                             }
                                             lastTapMs = now
                                         } else {
                                             onKey(23) // OK
                                         }
-                                    } else if (!cursorMode && totalMove >= 36f) {
+                                    } else if (!cursorMode && !firedSwipeDuringDrag && totalMove >= swipeStepPx * 0.45f) {
                                         val dx = change.position.x - startPos.x
                                         val dy = change.position.y - startPos.y
                                         haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
@@ -629,26 +669,34 @@ private fun TrackpadTab(
                                 change.consume()
 
                                 if (cursorMode) {
-                                    cursorX = (cursorX + delta.x * sensitivity).coerceIn(0f, screenWidth.toFloat())
-                                    cursorY = (cursorY + delta.y * sensitivity).coerceIn(0f, screenHeight.toFloat())
+                                    cursorX = (cursorX + delta.x * sensitivity * 1.45f).coerceIn(0f, screenWidth.toFloat())
+                                    cursorY = (cursorY + delta.y * sensitivity * 1.45f).coerceIn(0f, screenHeight.toFloat())
                                     val now = SystemClock.uptimeMillis()
-                                    if (now - lastSendMs >= 32L) {
+                                    if (now - lastSendMs >= 16L) {
                                         lastSendMs = now
-                                        sendShell("input mouse motionevent MOVE ${cursorX.roundToInt()} ${cursorY.roundToInt()}")
+                                        // Real-time floating vector cursor arrow over UDP :8767 (<2 ms latency!)
+                                        sendCursor("M ${cursorX.roundToInt()} ${cursorY.roundToInt()}")
                                     }
                                 } else {
                                     swipeAccumX += delta.x
                                     swipeAccumY += delta.y
-                                    val step = 110f / sensitivity.coerceAtLeast(0.8f)
-                                    if (abs(swipeAccumX) > step) {
-                                        haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
-                                        onKey(if (swipeAccumX > 0) 22 else 21)
-                                        swipeAccumX = 0f
-                                    }
-                                    if (abs(swipeAccumY) > step) {
-                                        haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
-                                        onKey(if (swipeAccumY > 0) 20 else 19)
-                                        swipeAccumY = 0f
+                                    val now = SystemClock.uptimeMillis()
+                                    if (now - lastSwipeFireMs >= 170L) {
+                                        if (abs(swipeAccumX) >= swipeStepPx && abs(swipeAccumX) >= abs(swipeAccumY)) {
+                                            haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+                                            onKey(if (swipeAccumX > 0) 22 else 21)
+                                            swipeAccumX = 0f
+                                            swipeAccumY = 0f
+                                            lastSwipeFireMs = now
+                                            firedSwipeDuringDrag = true
+                                        } else if (abs(swipeAccumY) >= swipeStepPx && abs(swipeAccumY) > abs(swipeAccumX)) {
+                                            haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+                                            onKey(if (swipeAccumY > 0) 20 else 19)
+                                            swipeAccumX = 0f
+                                            swipeAccumY = 0f
+                                            lastSwipeFireMs = now
+                                            firedSwipeDuringDrag = true
+                                        }
                                     }
                                 }
                             }
@@ -744,8 +792,12 @@ private fun TrackpadTab(
                     .glassSurface(RoundedCornerShape(16.dp), elevated = true)
                     .clickable {
                         haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
-                        if (cursorMode) sendShell("input mouse tap ${cursorX.roundToInt()} ${cursorY.roundToInt()}")
-                        else onKey(23)
+                        if (cursorMode) {
+                            val x = cursorX.roundToInt()
+                            val y = cursorY.roundToInt()
+                            sendCursor("C $x $y")
+                            sendShell("input touchscreen tap $x $y")
+                        } else onKey(23)
                     },
                 contentAlignment = Alignment.Center
             ) {
@@ -782,7 +834,7 @@ private fun TrackpadTab(
             Slider(
                 value = sensitivity,
                 onValueChange = { sensitivity = it },
-                valueRange = 0.6f..3.2f,
+                valueRange = 0.5f..2.0f,
                 modifier = Modifier.weight(1f)
             )
             Text("%.1fx".format(sensitivity), color = GenTheme.AccentCyan, fontSize = 11.sp, fontWeight = FontWeight.SemiBold)

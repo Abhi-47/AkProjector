@@ -73,6 +73,22 @@ data class FsListResult(
 object ProjectorApi {
     const val HTTP_PORT = 8765
     const val DISCOVERY_PORT = 8766
+    const val CURSOR_PORT = 8767
+
+    @Volatile private var cursorSocket: DatagramSocket? = null
+
+    fun sendCursorUdp(ip: String, command: String) {
+        if (ip.isBlank()) return
+        runCatching {
+            val sock = cursorSocket ?: DatagramSocket().also { cursorSocket = it }
+            val bytes = command.toByteArray(StandardCharsets.UTF_8)
+            val addr = java.net.InetAddress.getByName(ip.trim())
+            sock.send(DatagramPacket(bytes, bytes.size, addr, CURSOR_PORT))
+        }.onFailure {
+            runCatching { cursorSocket?.close() }
+            cursorSocket = null
+        }
+    }
 
     fun listenOnceForBeacon(timeoutMs: Int = 2500): ProjectorInfo? {
         return try {

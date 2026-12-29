@@ -1,0 +1,116 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:aapt="http://schemas.android.com/aapt"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <!-- Subtle projector light beam fanning upward -->
+    <path android:pathData="M54,48 L30,24 L78,24 Z">
+        <aapt:attr name="android:fillColor">
+            <gradient
+                android:startX="54"
+                android:startY="24"
+                android:endX="54"
+                android:endY="48"
+                android:type="linear">
+                <item android:offset="0" android:color="#0038BDF8" />
+                <item android:offset="0.6" android:color="#3838BDF8" />
+                <item android:offset="1" android:color="#8838BDF8" />
+            </gradient>
+        </aapt:attr>
+    </path>
+
+    <!-- Wireless control wave arcs -->
+    <path
+        android:pathData="M39,34 A19,19 0 0,1 69,34"
+        android:strokeWidth="3.2"
+        android:strokeLineCap="round"
+        android:strokeColor="#9938BDF8"
+        android:fillColor="#00000000" />
+    <path
+        android:pathData="M45,39.5 A11.5,11.5 0 0,1 63,39.5"
+        android:strokeWidth="3.2"
+        android:strokeLineCap="round"
+        android:strokeColor="#FF7DD3FC"
+        android:fillColor="#00000000" />
+
+    <!-- Sleek rounded remote / projector hub ring -->
+    <path android:pathData="M54,38 A21,21 0 1,1 53.99,38 Z">
+        <aapt:attr name="android:fillColor">
+            <gradient
+                android:startX="35"
+                android:startY="40"
+                android:endX="73"
+                android:endY="78"
+                android:type="linear">
+                <item android:offset="0" android:color="#FF1E3A6D" />
+                <item android:offset="1" android:color="#FF0E172A" />
+            </gradient>
+        </aapt:attr>
+    </path>
+    <path
+        android:pathData="M54,38 A21,21 0 1,1 53.99,38 Z"
+        android:strokeWidth="2.4"
+        android:fillColor="#00000000">
+        <aapt:attr name="android:strokeColor">
+            <gradient
+                android:startX="34"
+                android:startY="38"
+                android:endX="74"
+                android:endY="80"
+                android:type="linear">
+                <item android:offset="0" android:color="#FF38BDF8" />
+                <item android:offset="1" android:color="#FF818CF8" />
+            </gradient>
+        </aapt:attr>
+    </path>
+
+    <!-- D-pad directional chevrons -->
+    <path
+        android:pathData="M50,47 L54,43 L58,47"
+        android:strokeWidth="2.5"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round"
+        android:strokeColor="#E2E8F0"
+        android:fillColor="#00000000" />
+    <path
+        android:pathData="M50,71 L54,75 L58,71"
+        android:strokeWidth="2.5"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round"
+        android:strokeColor="#E2E8F0"
+        android:fillColor="#00000000" />
+    <path
+        android:pathData="M42,55 L38,59 L42,63"
+        android:strokeWidth="2.5"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round"
+        android:strokeColor="#E2E8F0"
+        android:fillColor="#00000000" />
+    <path
+        android:pathData="M66,55 L70,59 L66,63"
+        android:strokeWidth="2.5"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round"
+        android:strokeColor="#E2E8F0"
+        android:fillColor="#00000000" />
+
+    <!-- Luminous center OK lens button -->
+    <path android:pathData="M54,51.5 A7.5,7.5 0 1,1 53.99,51.5 Z">
+        <aapt:attr name="android:fillColor">
+            <gradient
+                android:startX="47"
+                android:startY="52"
+                android:endX="61"
+                android:endY="66"
+                android:type="linear">
+                <item android:offset="0" android:color="#FF38BDF8" />
+                <item android:offset="1" android:color="#FF6366F1" />
+            </gradient>
+        </aapt:attr>
+    </path>
+    <path
+        android:pathData="M54,55.5 A3.5,3.5 0 1,1 53.99,55.5 Z"
+        android:fillColor="#FFFFFFFF" />
+</vector>
