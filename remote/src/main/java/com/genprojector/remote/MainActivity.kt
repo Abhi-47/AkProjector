@@ -1,6 +1,7 @@
 package com.genprojector.remote
 
 import android.content.Context
+import android.net.wifi.WifiManager
 import android.os.Bundle
 import android.os.SystemClock
 import androidx.activity.ComponentActivity
@@ -130,18 +131,29 @@ private fun GenRemoteApp() {
         }
     }
 
-    // Auto-discover projector beacon on Wi-Fi
+    // Auto-discover projector beacon on Wi-Fi (auto-switches IP whenever hotspot subnet changes!)
     LaunchedEffect(Unit) {
         if (ip.isNotBlank()) refreshAll()
-        while (true) {
-            val found = withContext(Dispatchers.IO) { ProjectorApi.listenOnceForBeacon(2200) }
-            if (found != null) {
-                if (ip.isBlank() || ip == found.ip) {
-                    saveIp(found.ip)
-                    refreshAll()
-                }
+        val wm = context.applicationContext.getSystemService(Context.WIFI_SERVICE) as? WifiManager
+        val mcastLock = runCatching {
+            wm?.createMulticastLock("GenRemote::BeaconLock")?.apply {
+                setReferenceCounted(false)
+                acquire()
             }
-            delay(4000)
+        }.getOrNull()
+        try {
+            while (true) {
+                val found = withContext(Dispatchers.IO) { ProjectorApi.listenOnceForBeacon(2200) }
+                if (found != null) {
+                    if (ip.isBlank() || ip == found.ip || info == null) {
+                        if (ip != found.ip) saveIp(found.ip)
+                        refreshAll()
+                    }
+                }
+                delay(if (info == null) 1200L else 4000L)
+            }
+        } finally {
+            runCatching { if (mcastLock?.isHeld == true) mcastLock.release() }
         }
     }
 
@@ -155,7 +167,7 @@ private fun GenRemoteApp() {
                 OutlinedTextField(
                     value = draft,
                     onValueChange = { draft = it },
-                    label = { Text("e.g. 10.167.135.145") },
+                    label = { Text("e.g. 10.192.160.145") },
                     singleLine = true
                 )
             },

@@ -3,9 +3,9 @@
 > **For future AI chats / contributors:** Read this file first when opening this repository to pick up with full verified hardware context, architecture details, and hard-won safety rules. **Do not merge this repo with `BtRelay`.**
 
 ## 1. Repositories (Kept Strictly Separate)
-- **GenProjector (this repo):** `https://github.com/Abhi-47/GenProjector` — Latest release: **`v1.1.3`** (`d56b903`).
+- **GenProjector (this repo):** `https://github.com/Abhi-47/GenProjector` — Latest release: **`v1.1.4`**.
   - `GenProjector-Launcher.apk` (`com.genprojector.launcher`, `versionCode = 6`, `versionName = "1.1.3"`)
-  - `GenProjector-Remote.apk` (`com.genprojector.remote`, `versionCode = 5`, `versionName = "1.1.3"`)
+  - `GenProjector-Remote.apk` (`com.genprojector.remote`, `versionCode = 6`, `versionName = "1.1.4"`)
   - Inspired by MIT-licensed `Elaine-Lynn/GenTV` (`LICENSE` included).
 - **BtRelay (separate repo):** `https://github.com/Abhi-47/BtRelay` — Latest release: **`v1.3.4`** (`bf52467`).
   - `BtRelay.apk` (Host + Receiver phone app)
@@ -22,7 +22,7 @@
 - **ADB:** `persist.adb.tcp.port=5555`, `ro.adb.secure` empty (unauthenticated TCP ADB listening on `*:5555`, including **`127.0.0.1:5555`** from inside apps!)
 - **Wi-Fi:** Dual-band — supports **`5 GHz` (`5180 MHz [36]` & `5745 MHz [149]`, Wi-Fi 5 / 802.11ac)**. Verified live on `AndroidAP` **5180 MHz**, `RSSI -45 dBm`, **180 Mbps Tx / 200 Mbps Rx**.
 - **USB Storage:** `/storage/sda1` (`931 GB` exFAT, `832 GB` free, `MediaStore` volume `6bd7-bfde`).
-- **Last known LAN IP:** `10.167.135.145` (auto-discovered via UDP `:8766` beacon `GPJD|<model>|<ip>|8765`).
+- **Last known LAN IP:** `10.192.160.145` (previously `10.167.135.145`; Android hotspot randomizes subnets — auto-discovered via UDP `:8766` beacon `GPJD|<model>|<ip>|8765`, and `GenRemote v1.1.4` automatically switches to any new beacon IP when disconnected).
 
 ### Host Phone
 - `OnePlus CPH2807` (`OP6505L1`, Android 17 API 37). Hotspot: `AndroidAP` (switched to **5 GHz / 5180 MHz**).
