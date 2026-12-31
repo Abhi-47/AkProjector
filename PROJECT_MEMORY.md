@@ -3,10 +3,12 @@
 > **For future AI chats / contributors:** Read this file first when opening this repository to pick up with full verified hardware context, architecture details, and hard-won safety rules. **Do not merge this repo with `BtRelay`.**
 
 ## 1. Repositories (Kept Strictly Separate)
-- **GenProjector (this repo):** `https://github.com/Abhi-47/GenProjector` — Latest release: **`v1.1.4`**.
-  - `GenProjector-Launcher.apk` (`com.genprojector.launcher`, `versionCode = 6`, `versionName = "1.1.3"`)
-  - `GenProjector-Remote.apk` (`com.genprojector.remote`, `versionCode = 6`, `versionName = "1.1.4"`)
-  - Inspired by MIT-licensed `Elaine-Lynn/GenTV` (`LICENSE` included).
+- **GenProjector (this repo):** `https://github.com/Abhi-47/GenProjector` — Latest release: **`v2.0.0`** (tvOS 26 Liquid Glass Edition).
+  - `GenProjector-Launcher.apk` (`com.genprojector.launcher`, `versionCode = 7`, `versionName = "2.0.0"`)
+  - `GenProjector-Remote.apk` (`com.genprojector.remote`, `versionCode = 7`, `versionName = "2.0.0"`)
+  - Inspired by Apache-2.0 `techgenius1/tvOS-Launcher` (`THIRD_PARTY_TVOS_LICENSE.txt`) + MIT `Elaine-Lynn/GenTV` (`LICENSE`).
+  - Also includes `tools/optimize_tizentube.sh` for safe YouTube/TizenTube lag reduction (set **AVC/H.264, 1080p/720p 30 fps** inside TizenTube Cobalt settings to use `OMX.hisi.video.decoder.avc`).
+- **GenCast (separate repo):** `https://github.com/Abhi-47/GenCast` — Latest release: **`v1.1.0`** (native 1080p Wi-Fi Screen Cast Sender + Receiver).
 - **BtRelay (separate repo):** `https://github.com/Abhi-47/BtRelay` — Latest release: **`v1.3.4`** (`bf52467`).
   - `BtRelay.apk` (Host + Receiver phone app)
   - `BtRelay-ProjectorSender.apk` (`com.btrelay.sender`, `versionCode = 14`, `versionName = "1.3.4"`)

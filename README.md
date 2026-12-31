@@ -1,23 +1,24 @@
-# GenProjector
+# GenProjector (v2.0.0 — tvOS 26 Liquid Glass Edition)
 
-A **GenTV-inspired**, ultra-lightweight, ad-free **Android TV / Projector Launcher** paired with a **Companion Phone Remote, Trackpad, App Manager & Full Wi-Fi File Manager** — built as a standalone repository separate from BtRelay.
+A **tvOS 26 Liquid Glass–inspired**, ultra-lightweight, ad-free **Android TV / Projector Launcher** paired with a **Companion Phone Remote, Trackpad, App Manager & Full Wi-Fi File Manager** — built as a standalone repository separate from **BtRelay** and **GenCast**.
 
-> Design & bundled Alpine Lake / Silk Blue wallpapers adapted from the MIT-licensed [Elaine-Lynn/GenTV](https://github.com/Elaine-Lynn/GenTV) project. See [LICENSE](LICENSE).
+> Depth-effect Night/Golden scenes & tvOS Liquid Glass inspiration adapted from the Apache-2.0 [techgenius1/tvOS-Launcher](https://github.com/techgenius1/tvOS-Launcher) (see [THIRD_PARTY_TVOS_LICENSE.txt](THIRD_PARTY_TVOS_LICENSE.txt)). Alpine Lake / Silk Blue wallpapers adapted from MIT-licensed [Elaine-Lynn/GenTV](https://github.com/Elaine-Lynn/GenTV) (see [LICENSE](LICENSE)).
 
 ## Included APKs (from Releases)
 
 | APK | Install On | Purpose |
 | :--- | :--- | :--- |
-| **`GenProjector-Launcher.apk`** | Android TV / projector | Scenic ad-free launcher, **Manual Focus startup screen**, rounded bottom dock, All Apps drawer, **safe BtRelay auto-start**, and embedded **Wi-Fi File Manager** (`HTTP :8765`, `UDP :8766`) |
-| **`GenProjector-Remote.apk`** | Android phone | **Alpine Midnight** themed remote (**D-Pad**, **Trackpad / Swipe D-Pad**, **App Manager**, **Full Wi-Fi File Manager** for Internal & USB drives, **BtRelay Auto-Start** toggle) |
+| **`GenProjector-Launcher.apk`** | Android TV / projector | **tvOS 26 Depth Clock**, concentric **Liquid Glass dock**, frosted **Control Center** (**BtRelay Start/Stop**, **RAM Cleaner**, **Boost YouTube**, **Focus Chart**, **HDMI**), **long-press OK / Menu → Remove App**, safe **BtRelay auto-start**, **Wi-Fi File Manager** (`HTTP :8765`), floating cursor overlay (`UDP :8767`) |
+| **`GenProjector-Remote.apk`** | Android phone | **Alpine Midnight** themed remote (**D-Pad**, **Visible Cursor + Swipe Trackpad**, **App Manager**, **Full Wi-Fi File Manager** for Internal & USB drives, **BtRelay Auto-Start** toggle, **tvOS Night / Golden** scenes) |
 
-## Key Features (v1.1.3)
-- **Manual Focus Starting Screen (No Motor Required):** Built for manual focus-ring projectors — opens with crisp switchable calibration patterns (**Focus Chart** with 5 Siemens stars, resolution wedges, micro-text & corner targets; **Sharp Photo** with fine crosshair; **Color Bars**; or your own **Custom Focus Image** uploaded from the phone remote).
-- **Boot-Safe Default `HOME` Redirect:** `HomeRedirectService` (`AccessibilityService`) catches `HOME` from the stock launcher (`com.newlink.overseaslauncher`) and brings GenProjector straight back — without disabling `com.newlink.nlprovision` or touching init scripts.
-- **Safe BtRelay Auto-Start (No Boot Hooks):** After Android finishes booting (`BOOT_COMPLETED`) and on launcher start, safely launches `com.btrelay.sender.ShellCaptureMain` via localhost ADB (`127.0.0.1:5555`).
-- **Low-RAM Optimized:** `RGB_565` downsampled wallpapers (~42.5 MB PSS), 4-thread HTTP server, and **TizenTube Cobalt** prioritized #1 in the rounded dock.
-- **Visible Floating Cursor + Fixed Swipe Trackpad:** Draws a crisp floating vector arrow + cyan click-ripple overlay (`CursorOverlay.kt`, **UDP `:8767`**) across every app at 60 fps, executes reliable `input tap` clicks via `LocalAdb`, and includes a density-independent `78 dp` **Swipe D-Pad** mode with 170 ms cooldown.
-- **Full Wi-Fi File Manager (Internal & USB):** Browse both **Internal Storage** and mounted **USB drives** (`/storage/sda1` via `StorageManager` + `/proc/mounts` + `MediaStore` write fallback) from the Remote app **or** any browser at `http://<projector-ip>:8765/`. Upload straight to USB, download to phone, create folders, **Copy / Cut / Paste** across Internal ↔ USB, rename, open on projector, and delete. *(Note: Hi3751V350 Android 12 exFAT FUSE returns `EFAULT` on `unlink()`, so delete files on exFAT USB drives from a PC/phone.)*
-- **Alpine Midnight Remote Theme + Adaptive Logo:** Translucent glass surfaces, gradient hero controls, custom adaptive vector launcher icon, live projector RAM & `AUDIO LIVE` indicators.
+## Key Features (v2.0.0)
+- **tvOS 26 Depth Clock & Liquid Glass Dock:** Giant translucent glass clock sitting **behind** the mountain peak foreground cutout (`Night` & `Golden` scenes, plus `Alpine`, `Silk`, `Dark`, or custom photo), single top-right Control Center button, and concentric rounded dock with floating focused app tooltip.
+- **Control Center (`Up` on dock or top-right `≡`):** Live **Wi-Fi IP**, **Bluetooth**, **Memory gauge + 1-tap Clean RAM**, **BtRelay Audio Start/Stop**, **Manual Focus Chart**, **Boost YouTube**, **HDMI Input**, **Settings**, **All Apps**, **Scene switcher**, **Focus on Boot toggle**.
+- **Remove / Uninstall Apps Directly on TV:** **Hold `OK`** or press **`Menu`** on any app tile (Dock or All Apps) for a glass action popup: **Open (Boost RAM)**, **Uninstall / Disable**, **App Info**. (Protected system packages like `nlprovision` / `overseaslauncher` can never be disabled accidentally.)
+- **YouTube (`TizenTube Cobalt`) Lag Reduction:**
+  - Releases launcher wallpaper bitmaps in `onStop()` so `TizenTube Cobalt` / `VLC` / `Netflix` / `GenCast` get maximum free RAM on 972 MB projectors.
+  - Automatically trims & stops idle background apps before launching video apps (`LocalAdb.boostForVideoApp`).
+  - Run `tools/optimize_tizentube.sh <projector-ip>` once over ADB to disable UI blurs/animations & restrict heavy background apps — and inside **TizenTube Cobalt** settings, select **AVC / H.264** codec at **1080p/720p 30 fps** so playback uses the projector's dedicated **`OMX.hisi.video.decoder.avc`** hardware decoder!
+- **All Previous Features Preserved:** Manual Focus startup chart (Siemens stars, no motor), boot-safe `HomeRedirectService`, safe `BOOT_COMPLETED` BtRelay auto-start (`127.0.0.1:5555`), floating vector cursor (`UDP :8767`) with `LocalAdb` click, full Wi-Fi File Manager (`Internal` + USB `/storage/sda1`).
 
-See [PROJECT_MEMORY.md](PROJECT_MEMORY.md) for full hardware context, boot-safety rules, `appops` setup, and port map.
+See [PROJECT_MEMORY.md](PROJECT_MEMORY.md) for hardware context, boot-safety rules, and `appops` commands.

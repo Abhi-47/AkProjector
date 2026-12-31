@@ -122,6 +122,36 @@ object LocalAdb {
         return runShell(cmd, timeoutMs = 4000)
     }
 
+    /**
+     * Safely stops idle heavy apps before launching YouTube (TizenTube Cobalt) / VLC / Netflix / GenCast
+     * to free RAM on 972 MB projectors. Never touches nlprovision, overseaslauncher, BtRelay, or HiRMService.
+     */
+    fun boostForVideoApp(keepPkg: String): Result {
+        val candidates = listOf(
+            "com.android.vending",
+            "com.google.android.youtube.tv",
+            "com.netflix.mediaclient",
+            "com.hisilicon.higallery",
+            "com.hisilicon.android.music",
+            "com.newlink.filemanager",
+            "com.gencast.receiver"
+        ).filter { it != keepPkg }
+        val stopCmds = candidates.joinToString("; ") { "am force-stop $it" }
+        return runShell("$stopCmds; am kill-all; echo BOOSTED", timeoutMs = 5000)
+    }
+
+    fun disablePackageSafe(pkg: String): Result {
+        val protected = setOf(
+            "com.newlink.nlprovision",
+            "com.newlink.overseaslauncher",
+            "com.genprojector.launcher",
+            "com.hisilicon.rmservice",
+            "com.android.packageinstaller"
+        )
+        if (pkg in protected || pkg.isBlank()) return Result(false, "protected package")
+        return runShell("pm disable-user --user 0 $pkg", timeoutMs = 4000)
+    }
+
     private data class Packet(val cmd: Int, val arg0: Int, val arg1: Int, val payload: ByteArray)
 
     private fun writePacket(out: OutputStream, cmd: Int, arg0: Int, arg1: Int, payload: ByteArray) {

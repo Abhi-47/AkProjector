@@ -1221,8 +1221,8 @@ private fun FilesAndSetupTab(
                         }
                     )
                 }
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    listOf("alpine" to "Alpine", "silk" to "Silk", "dark" to "Dark").forEach { (id, label) ->
+                Row(modifier = Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    listOf("night" to "tvOS Night", "golden" to "tvOS Golden", "alpine" to "Alpine", "silk" to "Silk", "dark" to "Dark").forEach { (id, label) ->
                         FilterChip(
                             selected = info?.wallpaper == id,
                             onClick = { scope.launch { withContext(Dispatchers.IO) { ProjectorApi.setWallpaper(ip, id) }; onRefresh() } },
