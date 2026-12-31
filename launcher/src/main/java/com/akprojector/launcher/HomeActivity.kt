@@ -115,6 +115,7 @@ class HomeActivity : Activity(), RemoteServer.Callbacks {
     private var startupFocusShown = false
     private var cachedApps: List<AppEntry> = emptyList()
     private var selectedActionApp: AppEntry? = null
+    private var ccBtRelaySubColorHex: String = "#94A3B8"
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -473,6 +474,11 @@ class HomeActivity : Activity(), RemoteServer.Callbacks {
         val (btRelayTile, btRelaySub) = makeCcPillTile("BtRelay Audio", "Checking...", Color.parseColor("#10B981")) {
             toggleBtRelayFromTv()
         }
+        btRelayTile.setOnFocusChangeListener { _, focused ->
+            btRelaySub.setTextColor(
+                if (focused) Color.parseColor("#0F172A") else Color.parseColor(ccBtRelaySubColorHex)
+            )
+        }
         ccBtRelayTile = btRelayTile
         ccBtRelaySub = btRelaySub
         row2.addView(memTile, ccTileLp(true))
@@ -725,10 +731,19 @@ class HomeActivity : Activity(), RemoteServer.Callbacks {
     private fun refreshControlCenterStatsAsync() {
         Thread({
             val running = LocalAdb.isBtRelayRunning()
-            val status = if (running) "LIVE • Tap to stop" else "Stopped • Tap to start"
+            val raw = if (running) LocalAdb.getBtRelayStatus() else "STOPPED"
+            val (label, colorHex) = when {
+                !running -> "Stopped • Tap to start" to "#94A3B8"
+                raw.startsWith("STANDBY") -> "Standby (Speaker ON)" to "#38BDF8"
+                raw.startsWith("PAUSED") -> "Paused (Speaker ON)" to "#F59E0B"
+                else -> "LIVE • Tap to stop" to "#34D399"
+            }
             runOnUiThread {
-                ccBtRelaySub.text = status
-                ccBtRelaySub.setTextColor(if (running) Color.parseColor("#34D399") else Color.parseColor("#94A3B8"))
+                ccBtRelaySubColorHex = colorHex
+                ccBtRelaySub.text = label
+                ccBtRelaySub.setTextColor(
+                    if (ccBtRelayTile.hasFocus()) Color.parseColor("#0F172A") else Color.parseColor(colorHex)
+                )
             }
         }, "AkProjCcStat").start()
     }
@@ -738,6 +753,7 @@ class HomeActivity : Activity(), RemoteServer.Callbacks {
         Thread({
             val wasRunning = LocalAdb.isBtRelayRunning()
             val res = if (wasRunning) LocalAdb.stopBtRelay() else LocalAdb.ensureBtRelayRunning()
+            try { Thread.sleep(600L) } catch (_: InterruptedException) {}
             runOnUiThread {
                 Toast.makeText(
                     this,
@@ -1034,18 +1050,22 @@ class HomeActivity : Activity(), RemoteServer.Callbacks {
                 setOnLongClickListener { openAppActions(entry); true }
                 setOnKeyListener { _, kc, ev ->
                     when {
-                        ev.action == KeyEvent.ACTION_UP && kc == KeyEvent.KEYCODE_MENU -> {
+                        ev.action == KeyEvent.ACTION_DOWN && kc == KeyEvent.KEYCODE_MENU -> {
                             openAppActions(entry)
                             true
                         }
+                        ev.action == KeyEvent.ACTION_UP && kc == KeyEvent.KEYCODE_MENU -> true
                         ev.action == KeyEvent.ACTION_UP && isOkKey(kc) -> {
-                            if (ev.eventTime - ev.downTime > 550L) {
+                            if (appActionOverlay.visibility == View.VISIBLE) {
+                                true
+                            } else if (ev.eventTime - ev.downTime > 550L) {
                                 openAppActions(entry)
+                                true
                             } else {
                                 drawerOverlay.visibility = View.GONE
                                 launchApp(entry)
+                                true
                             }
-                            true
                         }
                         else -> false
                     }

@@ -12,8 +12,8 @@ android {
         applicationId = "com.akprojector.remote"
         minSdk = 26
         targetSdk = 35
-        versionCode = 8
-        versionName = "2.1.0"
+        versionCode = 10
+        versionName = "2.1.2"
     }
 
     buildTypes {

@@ -140,7 +140,7 @@ object AdbTcpClient {
                         } finally {
                             synchronized(lock) { closeLocked() }
                         }
-                    }, "GenPadAdbRead").apply { isDaemon = true; start() }
+                    }, "AkPadAdbRead").apply { isDaemon = true; start() }
                     true
                 } catch (_: Exception) {
                     closeLocked()

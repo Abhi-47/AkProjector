@@ -145,10 +145,13 @@ class CursorOverlay(private val context: Context) {
         if (!ensureAttached()) return
         val lp = layoutParams ?: return
         val view = cursorView ?: return
-        // Anchor arrow tip (8, 8) exactly at (x, y)
+        // Anchor arrow tip (8, 8) exactly at (x, y) and clamp to display bounds
+        val dm = context.resources.displayMetrics
+        val cx = x.coerceIn(0, (dm.widthPixels - 1).coerceAtLeast(1))
+        val cy = y.coerceIn(0, (dm.heightPixels - 1).coerceAtLeast(1))
         val tipOff = view.tipOffsetPx
-        lp.x = x - tipOff
-        lp.y = y - tipOff
+        lp.x = cx - tipOff
+        lp.y = cy - tipOff
         if (view.visibility != View.VISIBLE) view.visibility = View.VISIBLE
         runCatching { wm?.updateViewLayout(view, lp) }
         mainHandler.removeCallbacks(hideRunnable)
