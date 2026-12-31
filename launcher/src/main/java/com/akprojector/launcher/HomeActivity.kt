@@ -229,7 +229,7 @@ class HomeActivity : Activity(), RemoteServer.Callbacks {
         val clockLayer = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             gravity = Gravity.CENTER_HORIZONTAL
-            setPadding(0, dp(34), 0, 0)
+            setPadding(0, dp(56), 0, 0)
         }
         greetingText = TextView(this).apply {
             text = ""
@@ -244,7 +244,7 @@ class HomeActivity : Activity(), RemoteServer.Callbacks {
             format24Hour = "HH:mm"
             setTextColor(Color.argb(228, 255, 255, 255))
             typeface = Typeface.create("sans-serif-medium", Typeface.BOLD)
-            setTextSize(TypedValue.COMPLEX_UNIT_SP, 112f)
+            setTextSize(TypedValue.COMPLEX_UNIT_SP, 124f)
             letterSpacing = -0.04f
             includeFontPadding = false
             setShadowLayer(16f, 0f, 6f, Color.argb(95, 0, 0, 0))
@@ -312,6 +312,8 @@ class HomeActivity : Activity(), RemoteServer.Callbacks {
         val dockWrap = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             gravity = Gravity.CENTER_HORIZONTAL
+            clipChildren = false
+            clipToPadding = false
         }
         focusedTooltip = TextView(this).apply {
             text = ""
@@ -328,13 +330,15 @@ class HomeActivity : Activity(), RemoteServer.Callbacks {
         dockWrap.addView(focusedTooltip, LinearLayout.LayoutParams(
             LinearLayout.LayoutParams.WRAP_CONTENT,
             LinearLayout.LayoutParams.WRAP_CONTENT
-        ).apply { bottomMargin = dp(12) })
+        ).apply { bottomMargin = dp(14) })
 
         val dockShell = FrameLayout(this).apply {
-            setPadding(dp(14), dp(12), dp(14), dp(12))
+            setPadding(dp(18), dp(14), dp(18), dp(14))
+            clipChildren = false
+            clipToPadding = false
             background = GradientDrawable().apply {
                 setColor(Color.argb(130, 18, 25, 38))
-                cornerRadius = dp(30).toFloat()
+                cornerRadius = dp(32).toFloat()
                 setStroke(dp(1), Color.argb(105, 255, 255, 255))
             }
         }
@@ -894,22 +898,35 @@ class HomeActivity : Activity(), RemoteServer.Callbacks {
         }
 
         // Last tile in tvOS dock: Settings / All Apps gear tile
+        val gearRadius = dp(18).toFloat()
         val gearTile = FrameLayout(this).apply {
             background = glassTileSelector(18)
+            outlineProvider = object : ViewOutlineProvider() {
+                override fun getOutline(view: View, outline: Outline) {
+                    outline.setRoundRect(0, 0, view.width, view.height, gearRadius)
+                }
+            }
+            clipToOutline = true
             isFocusable = true
             isClickable = true
             setOnClickListener { openAllApps() }
             setOnKeyListener { _, kc, ev ->
-                if (ev.action == KeyEvent.ACTION_UP && isOkKey(kc)) {
-                    openAllApps()
-                    true
-                } else if (ev.action == KeyEvent.ACTION_UP && kc == KeyEvent.KEYCODE_DPAD_UP) {
-                    openControlCenter()
-                    true
-                } else false
+                when {
+                    ev.action == KeyEvent.ACTION_DOWN && kc == KeyEvent.KEYCODE_DPAD_UP -> {
+                        openControlCenter()
+                        true
+                    }
+                    ev.action == KeyEvent.ACTION_UP && kc == KeyEvent.KEYCODE_DPAD_UP -> true
+                    ev.action == KeyEvent.ACTION_UP && isOkKey(kc) -> {
+                        openAllApps()
+                        true
+                    }
+                    else -> false
+                }
             }
             setOnFocusChangeListener { v, focused ->
                 v.animate().scaleX(if (focused) 1.14f else 1f).scaleY(if (focused) 1.14f else 1f).setDuration(110).start()
+                v.elevation = if (focused) dp(12).toFloat() else 0f
                 if (focused) focusedTooltip.text = "All Apps & Manage"
             }
             addView(TextView(context).apply {
@@ -950,21 +967,26 @@ class HomeActivity : Activity(), RemoteServer.Callbacks {
             setOnLongClickListener { openAppActions(entry); true }
             setOnKeyListener { _, keyCode, event ->
                 when {
-                    event.action == KeyEvent.ACTION_UP && keyCode == KeyEvent.KEYCODE_MENU -> {
-                        openAppActions(entry)
-                        true
-                    }
-                    event.action == KeyEvent.ACTION_UP && keyCode == KeyEvent.KEYCODE_DPAD_UP -> {
+                    event.action == KeyEvent.ACTION_DOWN && keyCode == KeyEvent.KEYCODE_DPAD_UP -> {
                         openControlCenter()
                         true
                     }
+                    event.action == KeyEvent.ACTION_UP && keyCode == KeyEvent.KEYCODE_DPAD_UP -> true
+                    event.action == KeyEvent.ACTION_DOWN && keyCode == KeyEvent.KEYCODE_MENU -> {
+                        openAppActions(entry)
+                        true
+                    }
+                    event.action == KeyEvent.ACTION_UP && keyCode == KeyEvent.KEYCODE_MENU -> true
                     event.action == KeyEvent.ACTION_UP && isOkKey(keyCode) -> {
-                        if (event.eventTime - event.downTime > 550L) {
+                        if (appActionOverlay.visibility == View.VISIBLE) {
+                            true
+                        } else if (event.eventTime - event.downTime > 550L) {
                             openAppActions(entry)
+                            true
                         } else {
                             launchApp(entry)
+                            true
                         }
-                        true
                     }
                     else -> false
                 }
