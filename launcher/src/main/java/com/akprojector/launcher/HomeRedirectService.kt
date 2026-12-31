@@ -1,4 +1,4 @@
-package com.genprojector.launcher
+package com.akprojector.launcher
 
 import android.accessibilityservice.AccessibilityService
 import android.content.Context
@@ -10,8 +10,8 @@ import android.view.accessibility.AccessibilityEvent
  * hijacks the HOME key and opens com.newlink.overseaslauncher.
  *
  * Instead of disabling system launchers (which risks boot hangs), this tiny service watches
- * ONLY com.newlink.overseaslauncher window transitions and immediately brings GenProjector
- * HomeActivity forward whenever "Open GenProjector on Boot / Default HOME" is enabled.
+ * ONLY com.newlink.overseaslauncher window transitions and immediately brings AkProjector
+ * HomeActivity forward whenever "Open AkProjector on Boot / Default HOME" is enabled.
  */
 class HomeRedirectService : AccessibilityService() {
     private var lastRedirectMs = 0L

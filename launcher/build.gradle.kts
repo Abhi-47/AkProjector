@@ -4,15 +4,15 @@ plugins {
 }
 
 android {
-    namespace = "com.genprojector.launcher"
+    namespace = "com.akprojector.launcher"
     compileSdk = 35
 
     defaultConfig {
-        applicationId = "com.genprojector.launcher"
+        applicationId = "com.akprojector.launcher"
         minSdk = 26
         targetSdk = 35
-        versionCode = 7
-        versionName = "2.0.0"
+        versionCode = 8
+        versionName = "2.1.0"
     }
 
     buildTypes {

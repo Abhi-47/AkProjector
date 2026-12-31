@@ -1,4 +1,4 @@
-package com.genprojector.launcher
+package com.akprojector.launcher
 
 import android.app.Activity
 import android.content.ComponentName

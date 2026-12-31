@@ -1,4 +1,4 @@
-package com.genprojector.launcher
+package com.akprojector.launcher
 
 import java.io.DataInputStream
 import java.io.File
@@ -11,7 +11,7 @@ import java.nio.charset.StandardCharsets
 
 /**
  * Pure-Kotlin localhost ADB-TCP helper (127.0.0.1:5555) for userdebug projectors (Hi3751V350)
- * so GenProjector can safely auto-start BtRelay's uid=2000 ShellCaptureMain daemon AFTER boot
+ * so AkProjector can safely auto-start BtRelay's uid=2000 ShellCaptureMain daemon AFTER boot
  * completes — without touching /system, nlprovision, or init scripts.
  */
 object LocalAdb {
@@ -39,7 +39,7 @@ object LocalAdb {
                 val input = DataInputStream(sock.getInputStream())
                 val out = sock.getOutputStream()
 
-                val banner = "host::genprojector-local\u0000".toByteArray(StandardCharsets.UTF_8)
+                val banner = "host::akprojector-local\u0000".toByteArray(StandardCharsets.UTF_8)
                 writePacket(out, A_CNXN, A_VERSION, MAX_DATA, banner)
                 val cnxn = readPacket(input) ?: return Result(false, "no cnxn")
                 if (cnxn.cmd == A_AUTH) return Result(false, "adb auth required")
@@ -123,7 +123,7 @@ object LocalAdb {
     }
 
     /**
-     * Safely stops idle heavy apps before launching YouTube (TizenTube Cobalt) / VLC / Netflix / GenCast
+     * Safely stops idle heavy apps before launching YouTube (TizenTube Cobalt) / VLC / Netflix / AkCast
      * to free RAM on 972 MB projectors. Never touches nlprovision, overseaslauncher, BtRelay, or HiRMService.
      */
     fun boostForVideoApp(keepPkg: String): Result {
@@ -134,7 +134,7 @@ object LocalAdb {
             "com.hisilicon.higallery",
             "com.hisilicon.android.music",
             "com.newlink.filemanager",
-            "com.gencast.receiver"
+            "com.akcast.receiver"
         ).filter { it != keepPkg }
         val stopCmds = candidates.joinToString("; ") { "am force-stop $it" }
         return runShell("$stopCmds; am kill-all; echo BOOSTED", timeoutMs = 5000)
@@ -144,7 +144,7 @@ object LocalAdb {
         val protected = setOf(
             "com.newlink.nlprovision",
             "com.newlink.overseaslauncher",
-            "com.genprojector.launcher",
+            "com.akprojector.launcher",
             "com.hisilicon.rmservice",
             "com.android.packageinstaller"
         )

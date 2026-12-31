@@ -29,7 +29,7 @@
 
     <application
         android:allowBackup="false"
-        android:label="GenProjector"
+        android:label="AkProjector"
         android:supportsRtl="true"
         android:theme="@android:style/Theme.DeviceDefault.NoActionBar"
         android:usesCleartextTraffic="true">
@@ -68,7 +68,7 @@
         <service
             android:name=".HomeRedirectService"
             android:exported="true"
-            android:label="GenProjector HOME Guard"
+            android:label="AkProjector HOME Guard"
             android:permission="android.permission.BIND_ACCESSIBILITY_SERVICE">
             <intent-filter>
                 <action android:name="android.accessibilityservice.AccessibilityService" />

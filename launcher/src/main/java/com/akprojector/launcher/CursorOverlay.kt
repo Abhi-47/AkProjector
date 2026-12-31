@@ -1,4 +1,4 @@
-package com.genprojector.launcher
+package com.akprojector.launcher
 
 import android.animation.ValueAnimator
 import android.content.Context
@@ -22,7 +22,7 @@ import java.util.concurrent.atomic.AtomicBoolean
 
 /**
  * Ultra-low-latency floating vector mouse cursor overlay controlled over UDP :8767
- * by GenProjector-Remote's Trackpad tab. Renders a crisp arrow pointer + cyan click ripple
+ * by AkProjector-Remote's Trackpad tab. Renders a crisp arrow pointer + cyan click ripple
  * above every app (SmartTube, YouTube, VLC, Netflix, Settings, Home) on Android 12 projectors
  * where `input mouse motionevent MOVE` does not display a hardware pointer.
  *
@@ -50,7 +50,7 @@ class CursorOverlay(private val context: Context) {
     fun start() {
         if (!running.compareAndSet(false, true)) return
         wm = context.getSystemService(Context.WINDOW_SERVICE) as? WindowManager
-        Thread({ runUdpLoop() }, "GenProjCursorUdp").apply { isDaemon = true; start() }
+        Thread({ runUdpLoop() }, "AkProjCursorUdp").apply { isDaemon = true; start() }
     }
 
     fun stop() {
@@ -91,7 +91,7 @@ class CursorOverlay(private val context: Context) {
                         // so taps are 100% reliable without fragile phone-side persistent shell pipes.
                         Thread({
                             runCatching { LocalAdb.runShell("input tap $x $y", timeoutMs = 2000) }
-                        }, "GenProjTap").start()
+                        }, "AkProjTap").start()
                     }
                     "H" -> mainHandler.post { hideInternal() }
                 }

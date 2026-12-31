@@ -11,9 +11,9 @@
         android:allowBackup="true"
         android:icon="@mipmap/ic_launcher"
         android:roundIcon="@mipmap/ic_launcher_round"
-        android:label="GenProjector Remote"
+        android:label="AkProjector Remote"
         android:supportsRtl="true"
-        android:theme="@style/Theme.GenRemote"
+        android:theme="@style/Theme.AkRemote"
         android:usesCleartextTraffic="true">
         <activity
             android:name=".MainActivity"

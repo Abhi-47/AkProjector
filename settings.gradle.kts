@@ -13,6 +13,6 @@ dependencyResolutionManagement {
     }
 }
 
-rootProject.name = "GenProjector"
+rootProject.name = "AkProjector"
 include(":launcher")
 include(":remote")

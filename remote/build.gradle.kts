@@ -5,15 +5,15 @@ plugins {
 }
 
 android {
-    namespace = "com.genprojector.remote"
+    namespace = "com.akprojector.remote"
     compileSdk = 35
 
     defaultConfig {
-        applicationId = "com.genprojector.remote"
+        applicationId = "com.akprojector.remote"
         minSdk = 26
         targetSdk = 35
-        versionCode = 7
-        versionName = "2.0.0"
+        versionCode = 8
+        versionName = "2.1.0"
     }
 
     buildTypes {

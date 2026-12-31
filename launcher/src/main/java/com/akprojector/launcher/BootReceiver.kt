@@ -1,4 +1,4 @@
-package com.genprojector.launcher
+package com.akprojector.launcher
 
 import android.content.BroadcastReceiver
 import android.content.Context
@@ -7,7 +7,7 @@ import android.content.Intent
 /**
  * 100% boot-safe startup receiver. Runs ONLY after Android finishes booting (BOOT_COMPLETED):
  *  - Never disables nlprovision or writes init hooks, so boot can never hang.
- *  - Optionally launches GenProjector HomeActivity so GenProjector greets the user automatically.
+ *  - Optionally launches AkProjector HomeActivity so AkProjector greets the user automatically.
  *  - Optionally starts BtRelay's uid=2000 ShellCaptureMain daemon via localhost ADB (:5555).
  */
 class BootReceiver : BroadcastReceiver() {
@@ -42,7 +42,7 @@ class BootReceiver : BroadcastReceiver() {
                 } finally {
                     pending.finish()
                 }
-            }, "GenProjBootBtRelay").start()
+            }, "AkProjBootBtRelay").start()
         }
     }
 }

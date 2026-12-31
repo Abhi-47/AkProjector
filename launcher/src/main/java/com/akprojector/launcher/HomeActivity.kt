@@ -1,4 +1,4 @@
-package com.genprojector.launcher
+package com.akprojector.launcher
 
 import android.app.Activity
 import android.app.ActivityManager
@@ -41,7 +41,7 @@ import java.util.Date
 import java.util.Locale
 
 /**
- * GenProjector v2.0.0 — tvOS 26 Liquid Glass Edition
+ * AkProjector v2.1.0 — tvOS 26 Liquid Glass Edition
  *
  * Inspired by Apache-2.0 techgenius1/tvOS-Launcher (see THIRD_PARTY_TVOS_LICENSE.txt).
  * Pure Android Framework (zero Compose/AndroidX runtime overhead) tailored for 972 MB projectors:
@@ -55,7 +55,7 @@ import java.util.Locale
 class HomeActivity : Activity(), RemoteServer.Callbacks {
 
     companion object {
-        const val PREFS = "genproj_prefs"
+        const val PREFS = "akproj_prefs"
         const val PREF_WALLPAPER = "wallpaper_id"
         const val PREF_STARTUP_FOCUS = "startup_focus"
         const val PREF_FOCUS_PATTERN = "focus_pattern"
@@ -67,7 +67,7 @@ class HomeActivity : Activity(), RemoteServer.Callbacks {
             "com.google.android.youtube.tv",
             "com.netflix.mediaclient",
             "org.videolan.vlc",
-            "com.gencast.receiver",
+            "com.akcast.receiver",
             "org.smarttube.stable"
         )
         private val PROTECTED_APPS = setOf(
@@ -125,7 +125,7 @@ class HomeActivity : Activity(), RemoteServer.Callbacks {
 
         // Safely auto-start BtRelay uid=2000 capture daemon on a background thread (zero boot risk).
         if (getBtRelayAutoStart()) {
-            Thread({ runCatching { LocalAdb.ensureBtRelayRunning() } }, "GenProjBtStart").start()
+            Thread({ runCatching { LocalAdb.ensureBtRelayRunning() } }, "AkProjBtStart").start()
         }
 
         val showFocusOnStart = getStartupFocus()
@@ -155,7 +155,7 @@ class HomeActivity : Activity(), RemoteServer.Callbacks {
     }
 
     override fun onStop() {
-        // Free wallpaper bitmaps while YouTube (TizenTube Cobalt) / VLC / Netflix / GenCast is playing!
+        // Free wallpaper bitmaps while YouTube (TizenTube Cobalt) / VLC / Netflix / AkCast is playing!
         wallpaperBgView.setImageDrawable(null)
         wallpaperFgView.setImageDrawable(null)
         super.onStop()
@@ -703,7 +703,7 @@ class HomeActivity : Activity(), RemoteServer.Callbacks {
                         safeStart(Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.parse("package:${entry.pkg}")))
                     }
                 }
-            }, "GenProjDisable").start()
+            }, "AkProjDisable").start()
         }
     }
 
@@ -726,7 +726,7 @@ class HomeActivity : Activity(), RemoteServer.Callbacks {
                 ccBtRelaySub.text = status
                 ccBtRelaySub.setTextColor(if (running) Color.parseColor("#34D399") else Color.parseColor("#94A3B8"))
             }
-        }, "GenProjCcStat").start()
+        }, "AkProjCcStat").start()
     }
 
     private fun toggleBtRelayFromTv() {
@@ -742,7 +742,7 @@ class HomeActivity : Activity(), RemoteServer.Callbacks {
                 ).show()
                 refreshControlCenterStatsAsync()
             }
-        }, "GenProjBtToggle").start()
+        }, "AkProjBtToggle").start()
     }
 
     private fun updateMemBar() {
@@ -868,7 +868,7 @@ class HomeActivity : Activity(), RemoteServer.Callbacks {
             val prio = when (pkg) {
                 "io.gh.reisxd.tizentube.cobalt" -> 0
                 "org.videolan.vlc" -> 1
-                "com.gencast.receiver" -> 2
+                "com.akcast.receiver" -> 2
                 "com.android.vending" -> 3
                 "com.netflix.mediaclient" -> 4
                 "com.google.android.youtube.tv" -> 5
@@ -1066,7 +1066,7 @@ class HomeActivity : Activity(), RemoteServer.Callbacks {
         if (entry.pkg in VIDEO_APPS) {
             // Reclaim maximum RAM before launching heavy video apps (especially TizenTube Cobalt!).
             onTrimRam()
-            Thread({ runCatching { LocalAdb.boostForVideoApp(entry.pkg) } }, "GenProjBoost").start()
+            Thread({ runCatching { LocalAdb.boostForVideoApp(entry.pkg) } }, "AkProjBoost").start()
         }
         val intent = Intent(Intent.ACTION_MAIN).apply {
             addCategory(Intent.CATEGORY_LAUNCHER)
@@ -1233,7 +1233,7 @@ class HomeActivity : Activity(), RemoteServer.Callbacks {
 
     override fun onBtRelayAutoStartChanged(enabled: Boolean) {
         getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().putBoolean(PREF_BTRELAY_AUTOSTART, enabled).apply()
-        if (enabled) Thread({ runCatching { LocalAdb.ensureBtRelayRunning() } }, "GenProjBtStart").start()
+        if (enabled) Thread({ runCatching { LocalAdb.ensureBtRelayRunning() } }, "AkProjBtStart").start()
     }
 
     override fun onAutoHomeChanged(enabled: Boolean) {

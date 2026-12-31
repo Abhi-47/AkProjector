@@ -1,4 +1,4 @@
-package com.genprojector.remote
+package com.akprojector.remote
 
 import android.content.Context
 import android.net.wifi.WifiManager
@@ -61,24 +61,24 @@ class MainActivity : ComponentActivity() {
         setContent {
             MaterialTheme(
                 colorScheme = darkColorScheme(
-                    background = GenTheme.BgBottom,
-                    surface = GenTheme.Glass,
-                    primary = GenTheme.AccentCyan,
-                    secondary = GenTheme.AccentIndigo,
-                    onBackground = GenTheme.TextPrimary,
-                    onSurface = GenTheme.TextPrimary
+                    background = AkTheme.BgBottom,
+                    surface = AkTheme.Glass,
+                    primary = AkTheme.AccentCyan,
+                    secondary = AkTheme.AccentIndigo,
+                    onBackground = AkTheme.TextPrimary,
+                    onSurface = AkTheme.TextPrimary
                 )
             ) {
-                GenRemoteApp()
+                AkRemoteApp()
             }
         }
     }
 }
 
 @Composable
-private fun GenRemoteApp() {
+private fun AkRemoteApp() {
     val context = LocalContext.current
-    val prefs = remember { context.getSharedPreferences("genremote", Context.MODE_PRIVATE) }
+    val prefs = remember { context.getSharedPreferences("akremote", Context.MODE_PRIVATE) }
     val scope = rememberCoroutineScope()
     val snackbar = remember { SnackbarHostState() }
 
@@ -136,7 +136,7 @@ private fun GenRemoteApp() {
         if (ip.isNotBlank()) refreshAll()
         val wm = context.applicationContext.getSystemService(Context.WIFI_SERVICE) as? WifiManager
         val mcastLock = runCatching {
-            wm?.createMulticastLock("GenRemote::BeaconLock")?.apply {
+            wm?.createMulticastLock("AkRemote::BeaconLock")?.apply {
                 setReferenceCounted(false)
                 acquire()
             }
@@ -161,8 +161,8 @@ private fun GenRemoteApp() {
         var draft by remember(ip) { mutableStateOf(ip) }
         AlertDialog(
             onDismissRequest = { showIpDialog = false },
-            containerColor = GenTheme.GlassElevated,
-            title = { Text("Projector IP Address", color = GenTheme.TextPrimary, fontWeight = FontWeight.Bold) },
+            containerColor = AkTheme.GlassElevated,
+            title = { Text("Projector IP Address", color = AkTheme.TextPrimary, fontWeight = FontWeight.Bold) },
             text = {
                 OutlinedTextField(
                     value = draft,
@@ -176,10 +176,10 @@ private fun GenRemoteApp() {
                     saveIp(draft)
                     showIpDialog = false
                     refreshAll()
-                }) { Text("Connect", color = GenTheme.AccentCyan, fontWeight = FontWeight.SemiBold) }
+                }) { Text("Connect", color = AkTheme.AccentCyan, fontWeight = FontWeight.SemiBold) }
             },
             dismissButton = {
-                TextButton(onClick = { showIpDialog = false }) { Text("Cancel", color = GenTheme.TextSecondary) }
+                TextButton(onClick = { showIpDialog = false }) { Text("Cancel", color = AkTheme.TextSecondary) }
             }
         )
     }
@@ -188,8 +188,8 @@ private fun GenRemoteApp() {
         var txt by remember { mutableStateOf("") }
         AlertDialog(
             onDismissRequest = { showTextDialog = false },
-            containerColor = GenTheme.GlassElevated,
-            title = { Text("Type on Projector", color = GenTheme.TextPrimary, fontWeight = FontWeight.Bold) },
+            containerColor = AkTheme.GlassElevated,
+            title = { Text("Type on Projector", color = AkTheme.TextPrimary, fontWeight = FontWeight.Bold) },
             text = {
                 OutlinedTextField(
                     value = txt,
@@ -208,10 +208,10 @@ private fun GenRemoteApp() {
                             if (!r.ok) toast("Text failed: ${r.output}")
                         }
                     }
-                }) { Text("Send", color = GenTheme.AccentCyan, fontWeight = FontWeight.SemiBold) }
+                }) { Text("Send", color = AkTheme.AccentCyan, fontWeight = FontWeight.SemiBold) }
             },
             dismissButton = {
-                TextButton(onClick = { showTextDialog = false }) { Text("Cancel", color = GenTheme.TextSecondary) }
+                TextButton(onClick = { showTextDialog = false }) { Text("Cancel", color = AkTheme.TextSecondary) }
             }
         )
     }
@@ -219,13 +219,13 @@ private fun GenRemoteApp() {
     pendingRemove?.let { app ->
         AlertDialog(
             onDismissRequest = { pendingRemove = null },
-            containerColor = GenTheme.GlassElevated,
-            title = { Text("Remove ${app.name}?", color = GenTheme.TextPrimary, fontWeight = FontWeight.Bold) },
+            containerColor = AkTheme.GlassElevated,
+            title = { Text("Remove ${app.name}?", color = AkTheme.TextPrimary, fontWeight = FontWeight.Bold) },
             text = {
                 Text(
                     if (app.isSystem) "Preinstalled system app — will be safely disabled (re-enable anytime)."
                     else "Uninstalls ${app.pkg} from the projector.",
-                    color = GenTheme.TextSecondary
+                    color = AkTheme.TextSecondary
                 )
             },
             confirmButton = {
@@ -245,10 +245,10 @@ private fun GenRemoteApp() {
                             toast(if (ok) "Confirm removal on projector" else "Remove failed: ${res.output}")
                         }
                     }
-                }) { Text(if (app.isSystem) "Disable" else "Uninstall", color = GenTheme.AccentCoral) }
+                }) { Text(if (app.isSystem) "Disable" else "Uninstall", color = AkTheme.AccentCoral) }
             },
             dismissButton = {
-                TextButton(onClick = { pendingRemove = null }) { Text("Cancel", color = GenTheme.TextSecondary) }
+                TextButton(onClick = { pendingRemove = null }) { Text("Cancel", color = AkTheme.TextSecondary) }
             }
         )
     }
@@ -259,7 +259,7 @@ private fun GenRemoteApp() {
             snackbarHost = { SnackbarHost(snackbar) },
             bottomBar = {
                 NavigationBar(
-                    containerColor = GenTheme.NavBarBg,
+                    containerColor = AkTheme.NavBarBg,
                     tonalElevation = 0.dp
                 ) {
                     val items = listOf(
@@ -275,11 +275,11 @@ private fun GenRemoteApp() {
                             icon = { Icon(icon, contentDescription = label) },
                             label = { Text(label, fontSize = 11.sp, fontWeight = if (tab == idx) FontWeight.SemiBold else FontWeight.Normal) },
                             colors = NavigationBarItemDefaults.colors(
-                                selectedIconColor = GenTheme.AccentCyan,
-                                selectedTextColor = GenTheme.AccentCyan,
-                                unselectedIconColor = GenTheme.TextDim,
-                                unselectedTextColor = GenTheme.TextDim,
-                                indicatorColor = GenTheme.AccentCyan.copy(alpha = 0.16f)
+                                selectedIconColor = AkTheme.AccentCyan,
+                                selectedTextColor = AkTheme.AccentCyan,
+                                unselectedIconColor = AkTheme.TextDim,
+                                unselectedTextColor = AkTheme.TextDim,
+                                indicatorColor = AkTheme.AccentCyan.copy(alpha = 0.16f)
                             )
                         )
                     }
@@ -300,7 +300,7 @@ private fun GenRemoteApp() {
                                 modifier = Modifier
                                     .size(28.dp)
                                     .clip(RoundedCornerShape(8.dp))
-                                    .background(GenTheme.HeroGradient),
+                                    .background(AkTheme.HeroGradient),
                                 contentAlignment = Alignment.Center
                             ) {
                                 Icon(
@@ -311,17 +311,17 @@ private fun GenRemoteApp() {
                                 )
                             }
                             Spacer(Modifier.width(8.dp))
-                            Text("Gen", color = GenTheme.TextPrimary, fontSize = 20.sp, fontWeight = FontWeight.Bold)
-                            Text("Remote", color = GenTheme.AccentCyan, fontSize = 20.sp, fontWeight = FontWeight.Bold)
+                            Text("Ak", color = AkTheme.TextPrimary, fontSize = 20.sp, fontWeight = FontWeight.Bold)
+                            Text("Remote", color = AkTheme.AccentCyan, fontSize = 20.sp, fontWeight = FontWeight.Bold)
                             Spacer(Modifier.width(8.dp))
                             if (info?.btrelayRunning == true) {
                                 Box(
                                     modifier = Modifier
                                         .clip(RoundedCornerShape(999.dp))
-                                        .background(GenTheme.AccentEmerald.copy(alpha = 0.18f))
+                                        .background(AkTheme.AccentEmerald.copy(alpha = 0.18f))
                                         .padding(horizontal = 8.dp, vertical = 2.dp)
                                 ) {
-                                    Text("AUDIO LIVE", color = GenTheme.AccentEmerald, fontSize = 9.sp, fontWeight = FontWeight.Bold)
+                                    Text("AUDIO LIVE", color = AkTheme.AccentEmerald, fontSize = 9.sp, fontWeight = FontWeight.Bold)
                                 }
                             }
                         }
@@ -337,13 +337,13 @@ private fun GenRemoteApp() {
                                 modifier = Modifier
                                     .size(7.dp)
                                     .clip(CircleShape)
-                                    .background(if (info != null) GenTheme.AccentEmerald else GenTheme.AccentAmber)
+                                    .background(if (info != null) AkTheme.AccentEmerald else AkTheme.AccentAmber)
                             )
                             Spacer(Modifier.width(6.dp))
                             Text(
                                 text = info?.let { "${it.ip} • ${it.freeRamMb} MB free" + if (it.usbConnected) " • USB" else "" }
                                     ?: if (ip.isBlank()) "Tap to set Projector IP" else "Connecting $ip…",
-                                color = GenTheme.TextSecondary,
+                                color = AkTheme.TextSecondary,
                                 fontSize = 11.sp,
                                 maxLines = 1,
                                 overflow = TextOverflow.Ellipsis
@@ -354,7 +354,7 @@ private fun GenRemoteApp() {
                         onClick = { refreshAll() },
                         modifier = Modifier.size(40.dp).glassSurface(CircleShape)
                     ) {
-                        Icon(Icons.Rounded.Refresh, contentDescription = "Refresh", tint = GenTheme.AccentCyan, modifier = Modifier.size(20.dp))
+                        Icon(Icons.Rounded.Refresh, contentDescription = "Refresh", tint = AkTheme.AccentCyan, modifier = Modifier.size(20.dp))
                     }
                 }
 
@@ -367,9 +367,9 @@ private fun GenRemoteApp() {
                             .padding(horizontal = 12.dp, vertical = 8.dp),
                         verticalAlignment = Alignment.CenterVertically
                     ) {
-                        CircularProgressIndicator(modifier = Modifier.size(14.dp), strokeWidth = 2.dp, color = GenTheme.AccentCyan)
+                        CircularProgressIndicator(modifier = Modifier.size(14.dp), strokeWidth = 2.dp, color = AkTheme.AccentCyan)
                         Spacer(Modifier.width(10.dp))
-                        Text(busyMsg!!, color = GenTheme.TextPrimary, fontSize = 12.sp)
+                        Text(busyMsg!!, color = AkTheme.TextPrimary, fontSize = 12.sp)
                     }
                 }
 
@@ -448,11 +448,11 @@ private fun RemoteTab(
             modifier = Modifier.fillMaxWidth().glassSurface(RoundedCornerShape(999.dp)).padding(vertical = 8.dp, horizontal = 12.dp),
             horizontalArrangement = Arrangement.SpaceBetween
         ) {
-            CircleIconBtn(Icons.Rounded.PowerSettingsNew, GenTheme.AccentCoral) { tapKey(26) }
-            CircleIconBtn(Icons.Rounded.Keyboard, GenTheme.AccentCyan, onClick = onOpenKeyboard)
-            CircleIconBtn(Icons.Rounded.TouchApp, GenTheme.AccentIndigo, onClick = onOpenTrackpad)
-            CircleIconBtn(Icons.Rounded.Menu, GenTheme.TextPrimary) { tapKey(82) }
-            CircleIconBtn(Icons.AutoMirrored.Rounded.VolumeOff, GenTheme.TextPrimary) { tapKey(164) }
+            CircleIconBtn(Icons.Rounded.PowerSettingsNew, AkTheme.AccentCoral) { tapKey(26) }
+            CircleIconBtn(Icons.Rounded.Keyboard, AkTheme.AccentCyan, onClick = onOpenKeyboard)
+            CircleIconBtn(Icons.Rounded.TouchApp, AkTheme.AccentIndigo, onClick = onOpenTrackpad)
+            CircleIconBtn(Icons.Rounded.Menu, AkTheme.TextPrimary) { tapKey(82) }
+            CircleIconBtn(Icons.AutoMirrored.Rounded.VolumeOff, AkTheme.TextPrimary) { tapKey(164) }
         }
 
         // Luminous Circular D-Pad
@@ -463,22 +463,22 @@ private fun RemoteTab(
             contentAlignment = Alignment.Center
         ) {
             IconButton(onClick = { tapKey(19) }, modifier = Modifier.align(Alignment.TopCenter).padding(top = 10.dp).size(58.dp)) {
-                Icon(Icons.Rounded.KeyboardArrowUp, contentDescription = "Up", tint = GenTheme.TextPrimary, modifier = Modifier.size(38.dp))
+                Icon(Icons.Rounded.KeyboardArrowUp, contentDescription = "Up", tint = AkTheme.TextPrimary, modifier = Modifier.size(38.dp))
             }
             IconButton(onClick = { tapKey(20) }, modifier = Modifier.align(Alignment.BottomCenter).padding(bottom = 10.dp).size(58.dp)) {
-                Icon(Icons.Rounded.KeyboardArrowDown, contentDescription = "Down", tint = GenTheme.TextPrimary, modifier = Modifier.size(38.dp))
+                Icon(Icons.Rounded.KeyboardArrowDown, contentDescription = "Down", tint = AkTheme.TextPrimary, modifier = Modifier.size(38.dp))
             }
             IconButton(onClick = { tapKey(21) }, modifier = Modifier.align(Alignment.CenterStart).padding(start = 10.dp).size(58.dp)) {
-                Icon(Icons.Rounded.KeyboardArrowLeft, contentDescription = "Left", tint = GenTheme.TextPrimary, modifier = Modifier.size(38.dp))
+                Icon(Icons.Rounded.KeyboardArrowLeft, contentDescription = "Left", tint = AkTheme.TextPrimary, modifier = Modifier.size(38.dp))
             }
             IconButton(onClick = { tapKey(22) }, modifier = Modifier.align(Alignment.CenterEnd).padding(end = 10.dp).size(58.dp)) {
-                Icon(Icons.Rounded.KeyboardArrowRight, contentDescription = "Right", tint = GenTheme.TextPrimary, modifier = Modifier.size(38.dp))
+                Icon(Icons.Rounded.KeyboardArrowRight, contentDescription = "Right", tint = AkTheme.TextPrimary, modifier = Modifier.size(38.dp))
             }
             Box(
                 modifier = Modifier
                     .size(88.dp)
                     .clip(CircleShape)
-                    .background(GenTheme.HeroGradient)
+                    .background(AkTheme.HeroGradient)
                     .clickable { tapKey(23) },
                 contentAlignment = Alignment.Center
             ) {
@@ -497,9 +497,9 @@ private fun RemoteTab(
                 horizontalAlignment = Alignment.CenterHorizontally,
                 verticalArrangement = Arrangement.spacedBy(6.dp)
             ) {
-                IconButton(onClick = { tapKey(24) }) { Icon(Icons.AutoMirrored.Rounded.VolumeUp, contentDescription = "Vol+", tint = GenTheme.TextPrimary) }
-                IconButton(onClick = { tapKey(164) }) { Icon(Icons.AutoMirrored.Rounded.VolumeOff, contentDescription = "Mute", tint = GenTheme.AccentCyan) }
-                IconButton(onClick = { tapKey(25) }) { Icon(Icons.AutoMirrored.Rounded.VolumeDown, contentDescription = "Vol-", tint = GenTheme.TextPrimary) }
+                IconButton(onClick = { tapKey(24) }) { Icon(Icons.AutoMirrored.Rounded.VolumeUp, contentDescription = "Vol+", tint = AkTheme.TextPrimary) }
+                IconButton(onClick = { tapKey(164) }) { Icon(Icons.AutoMirrored.Rounded.VolumeOff, contentDescription = "Mute", tint = AkTheme.AccentCyan) }
+                IconButton(onClick = { tapKey(25) }) { Icon(Icons.AutoMirrored.Rounded.VolumeDown, contentDescription = "Vol-", tint = AkTheme.TextPrimary) }
             }
 
             Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(10.dp)) {
@@ -521,7 +521,7 @@ private fun RemoteTab(
         // Quick launch app strip
         if (apps.isNotEmpty()) {
             Column(modifier = Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                Text("QUICK LAUNCH", color = GenTheme.TextDim, fontSize = 11.sp, fontWeight = FontWeight.SemiBold, letterSpacing = 1.sp)
+                Text("QUICK LAUNCH", color = AkTheme.TextDim, fontSize = 11.sp, fontWeight = FontWeight.SemiBold, letterSpacing = 1.sp)
                 Row(
                     modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
                     horizontalArrangement = Arrangement.spacedBy(8.dp)
@@ -533,7 +533,7 @@ private fun RemoteTab(
                                 .clickable { onLaunch(app.pkg) }
                                 .padding(horizontal = 14.dp, vertical = 10.dp)
                         ) {
-                            Text(app.name, color = GenTheme.TextPrimary, fontSize = 12.sp, fontWeight = FontWeight.Medium, maxLines = 1)
+                            Text(app.name, color = AkTheme.TextPrimary, fontSize = 12.sp, fontWeight = FontWeight.Medium, maxLines = 1)
                         }
                     }
                 }
@@ -613,7 +613,7 @@ private fun TrackpadTab(
                     leadingIcon = { Icon(Icons.Rounded.Swipe, contentDescription = null, modifier = Modifier.size(16.dp)) }
                 )
             }
-            Text("${cursorX.roundToInt()}×${cursorY.roundToInt()}", color = GenTheme.TextDim, fontSize = 10.sp)
+            Text("${cursorX.roundToInt()}×${cursorY.roundToInt()}", color = AkTheme.TextDim, fontSize = 10.sp)
         }
 
         // Main Trackpad surface + Scroll Rail
@@ -626,7 +626,7 @@ private fun TrackpadTab(
                     .weight(1f)
                     .fillMaxHeight()
                     .clip(RoundedCornerShape(26.dp))
-                    .background(GenTheme.PadGradient)
+                    .background(AkTheme.PadGradient)
                     .glassSurface(RoundedCornerShape(26.dp), accentBorder = true)
                     .pointerInput(ip, cursorMode, sensitivity, screenWidth, screenHeight) {
                         var lastSendMs = 0L
@@ -726,14 +726,14 @@ private fun TrackpadTab(
                     if (dotPos != Offset.Unspecified) {
                         drawCircle(
                             brush = Brush.radialGradient(
-                                colors = listOf(GenTheme.AccentCyan.copy(alpha = 0.55f), Color.Transparent),
+                                colors = listOf(AkTheme.AccentCyan.copy(alpha = 0.55f), Color.Transparent),
                                 center = dotPos,
                                 radius = 58.dp.toPx()
                             ),
                             radius = 58.dp.toPx(),
                             center = dotPos
                         )
-                        drawCircle(GenTheme.AccentCyan, radius = 8.dp.toPx(), center = dotPos)
+                        drawCircle(AkTheme.AccentCyan, radius = 8.dp.toPx(), center = dotPos)
                     }
                 }
                 Column(
@@ -749,7 +749,7 @@ private fun TrackpadTab(
                     Spacer(Modifier.height(6.dp))
                     Text(
                         if (cursorMode) "Drag to move cursor • Tap to click" else "Swipe in any direction • Tap = OK",
-                        color = GenTheme.TextDim.copy(alpha = 0.7f),
+                        color = AkTheme.TextDim.copy(alpha = 0.7f),
                         fontSize = 12.sp
                     )
                 }
@@ -785,9 +785,9 @@ private fun TrackpadTab(
                 verticalArrangement = Arrangement.SpaceBetween,
                 horizontalAlignment = Alignment.CenterHorizontally
             ) {
-                Icon(Icons.Rounded.KeyboardArrowUp, contentDescription = "Scroll Up", tint = GenTheme.AccentCyan, modifier = Modifier.padding(top = 12.dp))
-                Text("S\nC\nR\nO\nL\nL", color = GenTheme.TextDim, fontSize = 9.sp, lineHeight = 12.sp)
-                Icon(Icons.Rounded.KeyboardArrowDown, contentDescription = "Scroll Down", tint = GenTheme.AccentCyan, modifier = Modifier.padding(bottom = 12.dp))
+                Icon(Icons.Rounded.KeyboardArrowUp, contentDescription = "Scroll Up", tint = AkTheme.AccentCyan, modifier = Modifier.padding(top = 12.dp))
+                Text("S\nC\nR\nO\nL\nL", color = AkTheme.TextDim, fontSize = 9.sp, lineHeight = 12.sp)
+                Icon(Icons.Rounded.KeyboardArrowDown, contentDescription = "Scroll Down", tint = AkTheme.AccentCyan, modifier = Modifier.padding(bottom = 12.dp))
             }
         }
 
@@ -808,7 +808,7 @@ private fun TrackpadTab(
                     },
                 contentAlignment = Alignment.Center
             ) {
-                Text("Left Click / OK", color = GenTheme.TextPrimary, fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
+                Text("Left Click / OK", color = AkTheme.TextPrimary, fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
             }
             Box(
                 modifier = Modifier
@@ -821,7 +821,7 @@ private fun TrackpadTab(
                     },
                 contentAlignment = Alignment.Center
             ) {
-                Text("Right Click / Back", color = GenTheme.TextPrimary, fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
+                Text("Right Click / Back", color = AkTheme.TextPrimary, fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
             }
         }
 
@@ -832,19 +832,19 @@ private fun TrackpadTab(
             horizontalArrangement = Arrangement.spacedBy(8.dp)
         ) {
             IconButton(onClick = { onKey(3) }, modifier = Modifier.size(42.dp).glassSurface(CircleShape)) {
-                Icon(Icons.Rounded.Home, contentDescription = "Home", tint = GenTheme.TextPrimary, modifier = Modifier.size(20.dp))
+                Icon(Icons.Rounded.Home, contentDescription = "Home", tint = AkTheme.TextPrimary, modifier = Modifier.size(20.dp))
             }
             IconButton(onClick = onOpenKeyboard, modifier = Modifier.size(42.dp).glassSurface(CircleShape)) {
-                Icon(Icons.Rounded.Keyboard, contentDescription = "Type", tint = GenTheme.AccentCyan, modifier = Modifier.size(20.dp))
+                Icon(Icons.Rounded.Keyboard, contentDescription = "Type", tint = AkTheme.AccentCyan, modifier = Modifier.size(20.dp))
             }
-            Text("Speed", color = GenTheme.TextDim, fontSize = 11.sp)
+            Text("Speed", color = AkTheme.TextDim, fontSize = 11.sp)
             Slider(
                 value = sensitivity,
                 onValueChange = { sensitivity = it },
                 valueRange = 0.5f..2.0f,
                 modifier = Modifier.weight(1f)
             )
-            Text("%.1fx".format(sensitivity), color = GenTheme.AccentCyan, fontSize = 11.sp, fontWeight = FontWeight.SemiBold)
+            Text("%.1fx".format(sensitivity), color = AkTheme.AccentCyan, fontSize = 11.sp, fontWeight = FontWeight.SemiBold)
         }
     }
 }
@@ -879,12 +879,12 @@ private fun AppsTab(
             )
         }
         item {
-            Text("INSTALLED APPS (${userApps.size})", color = GenTheme.TextDim, fontSize = 11.sp, fontWeight = FontWeight.SemiBold, letterSpacing = 1.sp)
+            Text("INSTALLED APPS (${userApps.size})", color = AkTheme.TextDim, fontSize = 11.sp, fontWeight = FontWeight.SemiBold, letterSpacing = 1.sp)
         }
         items(userApps, key = { "u_${it.pkg}" }) { app -> AppRowCard(app, onLaunch, onRemove, onEnable) }
         item {
             Spacer(Modifier.height(6.dp))
-            Text("PREINSTALLED (${sysApps.size})", color = GenTheme.TextDim, fontSize = 11.sp, fontWeight = FontWeight.SemiBold, letterSpacing = 1.sp)
+            Text("PREINSTALLED (${sysApps.size})", color = AkTheme.TextDim, fontSize = 11.sp, fontWeight = FontWeight.SemiBold, letterSpacing = 1.sp)
         }
         items(sysApps, key = { "s_${it.pkg}" }) { app -> AppRowCard(app, onLaunch, onRemove, onEnable) }
         item { Spacer(Modifier.height(16.dp)) }
@@ -907,28 +907,28 @@ private fun AppRowCard(
         verticalAlignment = Alignment.CenterVertically
     ) {
         Box(
-            modifier = Modifier.size(40.dp).clip(CircleShape).background(GenTheme.AccentCyan.copy(alpha = 0.14f)),
+            modifier = Modifier.size(40.dp).clip(CircleShape).background(AkTheme.AccentCyan.copy(alpha = 0.14f)),
             contentAlignment = Alignment.Center
         ) {
-            Text(app.name.take(1).uppercase(), color = GenTheme.AccentCyan, fontWeight = FontWeight.Bold)
+            Text(app.name.take(1).uppercase(), color = AkTheme.AccentCyan, fontWeight = FontWeight.Bold)
         }
         Spacer(Modifier.width(12.dp))
         Column(modifier = Modifier.weight(1f)) {
             Text(
                 text = if (app.enabled) app.name else "${app.name} (Disabled)",
-                color = if (app.enabled) GenTheme.TextPrimary else GenTheme.TextDim,
+                color = if (app.enabled) AkTheme.TextPrimary else AkTheme.TextDim,
                 fontWeight = FontWeight.SemiBold,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis
             )
-            Text(app.pkg, color = GenTheme.TextDim, fontSize = 11.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Text(app.pkg, color = AkTheme.TextDim, fontSize = 11.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
         }
         if (app.enabled) {
             IconButton(onClick = { onRemove(app) }) {
-                Icon(Icons.Rounded.DeleteOutline, contentDescription = "Remove", tint = GenTheme.AccentCoral)
+                Icon(Icons.Rounded.DeleteOutline, contentDescription = "Remove", tint = AkTheme.AccentCoral)
             }
         } else {
-            TextButton(onClick = { onEnable(app) }) { Text("Enable", color = GenTheme.AccentEmerald) }
+            TextButton(onClick = { onEnable(app) }) { Text("Enable", color = AkTheme.AccentEmerald) }
         }
     }
 }
@@ -1037,8 +1037,8 @@ private fun FilesAndSetupTab(
         var name by remember { mutableStateOf("") }
         AlertDialog(
             onDismissRequest = { showMkdirDialog = false },
-            containerColor = GenTheme.GlassElevated,
-            title = { Text("New Folder", color = GenTheme.TextPrimary, fontWeight = FontWeight.Bold) },
+            containerColor = AkTheme.GlassElevated,
+            title = { Text("New Folder", color = AkTheme.TextPrimary, fontWeight = FontWeight.Bold) },
             text = {
                 OutlinedTextField(value = name, onValueChange = { name = it }, label = { Text("Folder name") }, singleLine = true)
             },
@@ -1053,18 +1053,18 @@ private fun FilesAndSetupTab(
                             loadDir(curPath)
                         }
                     }
-                }) { Text("Create", color = GenTheme.AccentCyan) }
+                }) { Text("Create", color = AkTheme.AccentCyan) }
             },
-            dismissButton = { TextButton(onClick = { showMkdirDialog = false }) { Text("Cancel", color = GenTheme.TextSecondary) } }
+            dismissButton = { TextButton(onClick = { showMkdirDialog = false }) { Text("Cancel", color = AkTheme.TextSecondary) } }
         )
     }
 
     pendingDelete?.let { entry ->
         AlertDialog(
             onDismissRequest = { pendingDelete = null },
-            containerColor = GenTheme.GlassElevated,
-            title = { Text("Delete ${entry.name}?", color = GenTheme.TextPrimary, fontWeight = FontWeight.Bold) },
-            text = { Text(if (entry.isDir) "Deletes this folder and everything inside it on the projector." else "Deletes this file permanently from the projector.", color = GenTheme.TextSecondary) },
+            containerColor = AkTheme.GlassElevated,
+            title = { Text("Delete ${entry.name}?", color = AkTheme.TextPrimary, fontWeight = FontWeight.Bold) },
+            text = { Text(if (entry.isDir) "Deletes this folder and everything inside it on the projector." else "Deletes this file permanently from the projector.", color = AkTheme.TextSecondary) },
             confirmButton = {
                 TextButton(onClick = {
                     pendingDelete = null
@@ -1076,9 +1076,9 @@ private fun FilesAndSetupTab(
                         loadDir(curPath)
                         refreshRootsAndDir()
                     }
-                }) { Text("Delete", color = GenTheme.AccentCoral) }
+                }) { Text("Delete", color = AkTheme.AccentCoral) }
             },
-            dismissButton = { TextButton(onClick = { pendingDelete = null }) { Text("Cancel", color = GenTheme.TextSecondary) } }
+            dismissButton = { TextButton(onClick = { pendingDelete = null }) { Text("Cancel", color = AkTheme.TextSecondary) } }
         )
     }
 
@@ -1086,8 +1086,8 @@ private fun FilesAndSetupTab(
         var newName by remember(entry) { mutableStateOf(entry.name) }
         AlertDialog(
             onDismissRequest = { pendingRename = null },
-            containerColor = GenTheme.GlassElevated,
-            title = { Text("Rename", color = GenTheme.TextPrimary, fontWeight = FontWeight.Bold) },
+            containerColor = AkTheme.GlassElevated,
+            title = { Text("Rename", color = AkTheme.TextPrimary, fontWeight = FontWeight.Bold) },
             text = { OutlinedTextField(value = newName, onValueChange = { newName = it }, singleLine = true) },
             confirmButton = {
                 TextButton(onClick = {
@@ -1101,9 +1101,9 @@ private fun FilesAndSetupTab(
                             loadDir(curPath)
                         }
                     }
-                }) { Text("Rename", color = GenTheme.AccentCyan) }
+                }) { Text("Rename", color = AkTheme.AccentCyan) }
             },
-            dismissButton = { TextButton(onClick = { pendingRename = null }) { Text("Cancel", color = GenTheme.TextSecondary) } }
+            dismissButton = { TextButton(onClick = { pendingRename = null }) { Text("Cancel", color = AkTheme.TextSecondary) } }
         )
     }
 
@@ -1153,11 +1153,11 @@ private fun FilesAndSetupTab(
                     Column(modifier = Modifier.weight(1f)) {
                         Text(
                             if (info?.btrelayRunning == true) "BtRelay Audio: LIVE" else "BtRelay Audio: Stopped",
-                            color = if (info?.btrelayRunning == true) GenTheme.AccentEmerald else GenTheme.TextPrimary,
+                            color = if (info?.btrelayRunning == true) AkTheme.AccentEmerald else AkTheme.TextPrimary,
                             fontSize = 13.sp,
                             fontWeight = FontWeight.SemiBold
                         )
-                        Text(info?.btrelayStatus ?: "Auto-starts after projector boot", color = GenTheme.TextDim, fontSize = 10.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                        Text(info?.btrelayStatus ?: "Auto-starts after projector boot", color = AkTheme.TextDim, fontSize = 10.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
                     }
                     TextButton(onClick = {
                         scope.launch {
@@ -1170,7 +1170,7 @@ private fun FilesAndSetupTab(
                             onRefresh()
                         }
                     }) {
-                        Text(if (info?.btrelayRunning == true) "Stop" else "Start", color = GenTheme.AccentCyan, fontWeight = FontWeight.Bold)
+                        Text(if (info?.btrelayRunning == true) "Stop" else "Start", color = AkTheme.AccentCyan, fontWeight = FontWeight.Bold)
                     }
                 }
                 Row(
@@ -1178,7 +1178,7 @@ private fun FilesAndSetupTab(
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.SpaceBetween
                 ) {
-                    Text("Auto-Start BtRelay on Boot", color = GenTheme.TextSecondary, fontSize = 12.sp)
+                    Text("Auto-Start BtRelay on Boot", color = AkTheme.TextSecondary, fontSize = 12.sp)
                     Switch(
                         checked = info?.btrelayAutoStart ?: true,
                         onCheckedChange = { on ->
@@ -1194,7 +1194,7 @@ private fun FilesAndSetupTab(
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.SpaceBetween
                 ) {
-                    Text("Open GenProjector on Boot", color = GenTheme.TextSecondary, fontSize = 12.sp)
+                    Text("Open AkProjector on Boot", color = AkTheme.TextSecondary, fontSize = 12.sp)
                     Switch(
                         checked = info?.autoHome ?: true,
                         onCheckedChange = { on ->
@@ -1210,7 +1210,7 @@ private fun FilesAndSetupTab(
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.SpaceBetween
                 ) {
-                    Text("Manual Focus on Startup", color = GenTheme.TextSecondary, fontSize = 12.sp)
+                    Text("Manual Focus on Startup", color = AkTheme.TextSecondary, fontSize = 12.sp)
                     Switch(
                         checked = info?.startupFocus ?: true,
                         onCheckedChange = { on ->
@@ -1261,14 +1261,14 @@ private fun FilesAndSetupTab(
                 enabled = parentPath.isNotBlank(),
                 modifier = Modifier.size(38.dp).glassSurface(CircleShape)
             ) {
-                Icon(Icons.AutoMirrored.Rounded.ArrowBack, contentDescription = "Up", tint = if (parentPath.isNotBlank()) GenTheme.TextPrimary else GenTheme.TextDim, modifier = Modifier.size(18.dp))
+                Icon(Icons.AutoMirrored.Rounded.ArrowBack, contentDescription = "Up", tint = if (parentPath.isNotBlank()) AkTheme.TextPrimary else AkTheme.TextDim, modifier = Modifier.size(18.dp))
             }
             Box(
                 modifier = Modifier
                     .weight(1f)
                     .height(38.dp)
                     .clip(RoundedCornerShape(12.dp))
-                    .background(GenTheme.HeroGradient)
+                    .background(AkTheme.HeroGradient)
                     .clickable { filePicker.launch("*/*") },
                 contentAlignment = Alignment.Center
             ) {
@@ -1282,20 +1282,20 @@ private fun FilesAndSetupTab(
                 onClick = { showMkdirDialog = true },
                 modifier = Modifier.size(38.dp).glassSurface(CircleShape)
             ) {
-                Icon(Icons.Rounded.CreateNewFolder, contentDescription = "New Folder", tint = GenTheme.AccentCyan, modifier = Modifier.size(18.dp))
+                Icon(Icons.Rounded.CreateNewFolder, contentDescription = "New Folder", tint = AkTheme.AccentCyan, modifier = Modifier.size(18.dp))
             }
             IconButton(
                 onClick = { refreshRootsAndDir() },
                 modifier = Modifier.size(38.dp).glassSurface(CircleShape)
             ) {
-                Icon(Icons.Rounded.Refresh, contentDescription = "Refresh", tint = GenTheme.TextPrimary, modifier = Modifier.size(18.dp))
+                Icon(Icons.Rounded.Refresh, contentDescription = "Refresh", tint = AkTheme.TextPrimary, modifier = Modifier.size(18.dp))
             }
         }
 
         // Current path breadcrumb
         Text(
             text = (if (curPath.isBlank()) "Waiting for projector…" else curPath) + if (curPath.isNotBlank() && !curWritable) " (read-only)" else "",
-            color = GenTheme.TextDim,
+            color = AkTheme.TextDim,
             fontSize = 11.sp,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
@@ -1316,11 +1316,11 @@ private fun FilesAndSetupTab(
                 Column(modifier = Modifier.weight(1f)) {
                     Text(
                         if (clip.op == "copy") "Copied — ready to paste" else "Cut — ready to move",
-                        color = GenTheme.AccentCyan,
+                        color = AkTheme.AccentCyan,
                         fontSize = 10.sp,
                         fontWeight = FontWeight.Bold
                     )
-                    Text(clip.name, color = GenTheme.TextPrimary, fontSize = 12.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    Text(clip.name, color = AkTheme.TextPrimary, fontSize = 12.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
                 }
                 Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
                     TextButton(onClick = {
@@ -1340,16 +1340,16 @@ private fun FilesAndSetupTab(
                                 onToast("Paste failed (check folder permissions)")
                             }
                         }
-                    }) { Text("Paste Here", color = GenTheme.AccentEmerald, fontWeight = FontWeight.Bold) }
+                    }) { Text("Paste Here", color = AkTheme.AccentEmerald, fontWeight = FontWeight.Bold) }
                     IconButton(onClick = { clipboard = null }, modifier = Modifier.size(30.dp)) {
-                        Icon(Icons.Rounded.Close, contentDescription = "Cancel", tint = GenTheme.TextSecondary, modifier = Modifier.size(16.dp))
+                        Icon(Icons.Rounded.Close, contentDescription = "Cancel", tint = AkTheme.TextSecondary, modifier = Modifier.size(16.dp))
                     }
                 }
             }
         }
 
         if (fsError != null) {
-            Text(fsError!!, color = GenTheme.AccentCoral, fontSize = 12.sp, modifier = Modifier.padding(vertical = 8.dp))
+            Text(fsError!!, color = AkTheme.AccentCoral, fontSize = 12.sp, modifier = Modifier.padding(vertical = 8.dp))
         }
 
         LazyColumn(
@@ -1375,17 +1375,17 @@ private fun FilesAndSetupTab(
                     Icon(
                         imageVector = fileIconFor(entry),
                         contentDescription = null,
-                        tint = if (entry.isDir) GenTheme.AccentAmber else GenTheme.AccentCyan,
+                        tint = if (entry.isDir) AkTheme.AccentAmber else AkTheme.AccentCyan,
                         modifier = Modifier.size(26.dp)
                     )
                     Spacer(Modifier.width(12.dp))
                     Column(modifier = Modifier.weight(1f)) {
-                        Text(entry.name, color = GenTheme.TextPrimary, fontSize = 13.sp, fontWeight = FontWeight.Medium, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                        Text(if (entry.isDir) "Folder" else formatBytes(entry.size), color = GenTheme.TextDim, fontSize = 10.sp)
+                        Text(entry.name, color = AkTheme.TextPrimary, fontSize = 13.sp, fontWeight = FontWeight.Medium, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                        Text(if (entry.isDir) "Folder" else formatBytes(entry.size), color = AkTheme.TextDim, fontSize = 10.sp)
                     }
                     Box {
                         IconButton(onClick = { menuOpen = true }, modifier = Modifier.size(34.dp)) {
-                            Icon(Icons.Rounded.MoreVert, contentDescription = "Actions", tint = GenTheme.TextSecondary, modifier = Modifier.size(18.dp))
+                            Icon(Icons.Rounded.MoreVert, contentDescription = "Actions", tint = AkTheme.TextSecondary, modifier = Modifier.size(18.dp))
                         }
                         DropdownMenu(expanded = menuOpen, onDismissRequest = { menuOpen = false }) {
                             if (!entry.isDir) {
@@ -1427,8 +1427,8 @@ private fun FilesAndSetupTab(
                                 onClick = { menuOpen = false; pendingRename = entry }
                             )
                             DropdownMenuItem(
-                                text = { Text("Delete", color = GenTheme.AccentCoral) },
-                                leadingIcon = { Icon(Icons.Rounded.DeleteOutline, null, tint = GenTheme.AccentCoral) },
+                                text = { Text("Delete", color = AkTheme.AccentCoral) },
+                                leadingIcon = { Icon(Icons.Rounded.DeleteOutline, null, tint = AkTheme.AccentCoral) },
                                 onClick = { menuOpen = false; pendingDelete = entry }
                             )
                         }
@@ -1476,8 +1476,8 @@ private fun PillBtn(icon: ImageVector, label: String, modifier: Modifier = Modif
         horizontalArrangement = Arrangement.Center,
         verticalAlignment = Alignment.CenterVertically
     ) {
-        Icon(icon, contentDescription = label, tint = GenTheme.TextPrimary, modifier = Modifier.size(18.dp))
+        Icon(icon, contentDescription = label, tint = AkTheme.TextPrimary, modifier = Modifier.size(18.dp))
         Spacer(Modifier.width(6.dp))
-        Text(label, color = GenTheme.TextPrimary, fontSize = 12.sp, fontWeight = FontWeight.Medium)
+        Text(label, color = AkTheme.TextPrimary, fontSize = 12.sp, fontWeight = FontWeight.Medium)
     }
 }

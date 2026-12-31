@@ -1,4 +1,4 @@
-package com.genprojector.launcher
+package com.akprojector.launcher
 
 import android.content.ContentValues
 import android.content.Context
@@ -32,14 +32,14 @@ import java.util.concurrent.Executors
 import java.util.concurrent.atomic.AtomicBoolean
 
 /**
- * Embedded HTTP/JSON + Web File Manager + UDP discovery server inside GenProjector Launcher:
+ * Embedded HTTP/JSON + Web File Manager + UDP discovery server inside AkProjector Launcher:
  *   HTTP :8765 ->
  *     GET  /                      (built-in dark Web File Manager UI for any browser)
  *     GET  /status                (model, ip, wallpaper, startupFocus, freeRamMb, btrelay, usb)
  *     GET  /apps, /launch, /remove, /focus, /settings, /wallpaper, /startupfocus, /trimram
  *     GET  /autohome?on=0|1
  *     GET  /btrelay/status, /btrelay/start, /btrelay/stop, /btrelay/autostart?on=0|1
- *     POST /upload?name=...       (defaults to mounted writable USB drive if present, else Download/GenProjector)
+ *     POST /upload?name=...       (defaults to mounted writable USB drive if present, else Download/AkProjector)
  *     GET  /fs/roots              (Internal + every mounted USB drive with free/total MB)
  *     GET  /fs/list?path=...      (list directory entries)
  *     POST /fs/upload?dir=&name=  (stream upload directly to USB or Internal storage)
@@ -49,7 +49,7 @@ import java.util.concurrent.atomic.AtomicBoolean
  *     POST /fs/copy?src=&dst=     (recursive copy, works Internal <-> USB)
  *     POST /fs/move?src=&dst=     (rename or move across Internal <-> USB)
  *     POST /fs/open?path=...      (open video/audio/image/APK directly on projector)
- *   UDP  :8766 -> broadcasts "GPJD|<model>|<ip>|8765" every 2 seconds
+ *   UDP  :8766 -> broadcasts "AKJD|<model>|<ip>|8765" every 2 seconds
  */
 class RemoteServer(
     private val context: Context,
@@ -251,7 +251,7 @@ class RemoteServer(
                 while (running.get()) {
                     val ip = getLocalIpv4()
                     if (ip != "0.0.0.0") {
-                        val payload = "GPJD|$model|$ip|$HTTP_PORT".toByteArray(StandardCharsets.UTF_8)
+                        val payload = "AKJD|$model|$ip|$HTTP_PORT".toByteArray(StandardCharsets.UTF_8)
                         val targets = LinkedHashSet<String>()
                         targets.add("255.255.255.255")
                         runCatching {
@@ -561,11 +561,11 @@ class RemoteServer(
     private fun preferredUploadDir(roots: List<StorageRoot>): File {
         val usb = roots.firstOrNull { it.isUsb && it.writable }
         if (usb != null) {
-            val d = File(usb.path, "Download/GenProjector")
+            val d = File(usb.path, "Download/AkProjector")
             if (d.exists() || d.mkdirs()) return d
             return File(usb.path)
         }
-        val dl = File(Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOWNLOADS), "GenProjector")
+        val dl = File(Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOWNLOADS), "AkProjector")
         if (dl.exists() || dl.mkdirs()) return dl
         return context.getExternalFilesDir(null) ?: context.filesDir
     }
@@ -872,7 +872,7 @@ class RemoteServer(
 
 private const val WEB_FILE_MANAGER_HTML = """<!doctype html>
 <html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>GenProjector Files</title>
+<title>AkProjector Files</title>
 <style>
 body{margin:0;background:#090d16;color:#f1f5f9;font-family:system-ui,sans-serif;padding:16px}
 h1{font-size:20px;margin:0 0 12px;color:#38bdf8}
@@ -886,7 +886,7 @@ button.pri{background:#0284c7;border-color:#38bdf8}button.red{color:#fb7185}
 .acts{display:flex;gap:4px;flex-wrap:wrap}
 input[type=file]{display:none}
 </style></head><body>
-<h1>GenProjector Wi-Fi File Manager</h1>
+<h1>AkProjector Wi-Fi File Manager</h1>
 <div class="bar" id="roots"></div>
 <div class="bar">
   <button onclick="goUp()">Up</button>

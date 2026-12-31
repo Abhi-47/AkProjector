@@ -1,4 +1,4 @@
-name: Build GenProjector Launcher & Remote APKs
+name: Build AkProjector Launcher & Remote APKs
 
 on:
   push:
@@ -35,21 +35,21 @@ jobs:
       - name: Copy APKs
         run: |
           mkdir -p dist
-          cp launcher/build/outputs/apk/debug/launcher-debug.apk dist/GenProjector-Launcher.apk
-          cp remote/build/outputs/apk/debug/remote-debug.apk dist/GenProjector-Remote.apk
+          cp launcher/build/outputs/apk/debug/launcher-debug.apk dist/AkProjector-Launcher.apk
+          cp remote/build/outputs/apk/debug/remote-debug.apk dist/AkProjector-Remote.apk
 
       - name: Upload Build Artifacts
         uses: actions/upload-artifact@v4
         with:
-          name: GenProjector-APKs
+          name: AkProjector-APKs
           path: |
-            dist/GenProjector-Launcher.apk
-            dist/GenProjector-Remote.apk
+            dist/AkProjector-Launcher.apk
+            dist/AkProjector-Remote.apk
 
       - name: Create/Update GitHub Release on tag
         if: startsWith(github.ref, 'refs/tags/v')
         uses: softprops/action-gh-release@v2
         with:
           files: |
-            dist/GenProjector-Launcher.apk
-            dist/GenProjector-Remote.apk
+            dist/AkProjector-Launcher.apk
+            dist/AkProjector-Remote.apk

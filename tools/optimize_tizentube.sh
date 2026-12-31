@@ -26,11 +26,11 @@ done
 pm trim-caches 512M 2>/dev/null || true
 am kill-all 2>/dev/null || true
 
-# 4. Ensure GenProjector v2.0.0 permissions + boot-safe HOME redirect
-appops set com.genprojector.launcher MANAGE_EXTERNAL_STORAGE allow 2>/dev/null || true
-appops set com.genprojector.launcher SYSTEM_ALERT_WINDOW allow 2>/dev/null || true
-appops set com.genprojector.launcher REQUEST_INSTALL_PACKAGES allow 2>/dev/null || true
-settings put secure enabled_accessibility_services "com.hisilicon.rmservice/com.hisilicon.rmservice.HiRMService:com.genprojector.launcher/com.genprojector.launcher.HomeRedirectService"
+# 4. Ensure AkProjector v2.0.0 permissions + boot-safe HOME redirect
+appops set com.akprojector.launcher MANAGE_EXTERNAL_STORAGE allow 2>/dev/null || true
+appops set com.akprojector.launcher SYSTEM_ALERT_WINDOW allow 2>/dev/null || true
+appops set com.akprojector.launcher REQUEST_INSTALL_PACKAGES allow 2>/dev/null || true
+settings put secure enabled_accessibility_services "com.hisilicon.rmservice/com.hisilicon.rmservice.HiRMService:com.akprojector.launcher/com.akprojector.launcher.HomeRedirectService"
 settings put secure accessibility_enabled 1
 
 echo "=== FREE RAM ==="

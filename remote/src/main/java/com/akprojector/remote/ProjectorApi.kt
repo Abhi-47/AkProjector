@@ -1,4 +1,4 @@
-package com.genprojector.remote
+package com.akprojector.remote
 
 import android.content.ContentValues
 import android.content.Context
@@ -101,7 +101,7 @@ object ProjectorApi {
                 sock.receive(pkt)
                 val text = String(pkt.data, 0, pkt.length, StandardCharsets.UTF_8).trim()
                 val parts = text.split("|")
-                if (parts.size >= 4 && parts[0] == "GPJD") {
+                if (parts.size >= 4 && parts[0] == "AKJD") {
                     ProjectorInfo(
                         model = parts[1].ifBlank { "Projector" },
                         ip = parts[2].ifBlank { pkt.address?.hostAddress.orEmpty() },
@@ -342,7 +342,7 @@ object ProjectorApi {
             val savedLabel = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
                 val values = ContentValues().apply {
                     put(MediaStore.Downloads.DISPLAY_NAME, fileName)
-                    put(MediaStore.Downloads.RELATIVE_PATH, "${Environment.DIRECTORY_DOWNLOADS}/GenProjector")
+                    put(MediaStore.Downloads.RELATIVE_PATH, "${Environment.DIRECTORY_DOWNLOADS}/AkProjector")
                     put(MediaStore.Downloads.IS_PENDING, 1)
                 }
                 val resolver = context.contentResolver
@@ -353,9 +353,9 @@ object ProjectorApi {
                 values.clear()
                 values.put(MediaStore.Downloads.IS_PENDING, 0)
                 resolver.update(destUri, values, null, null)
-                "Downloads/GenProjector/$fileName"
+                "Downloads/AkProjector/$fileName"
             } else {
-                val dir = File(Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOWNLOADS), "GenProjector")
+                val dir = File(Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOWNLOADS), "AkProjector")
                 dir.mkdirs()
                 val outFile = File(dir, fileName)
                 FileOutputStream(outFile).use { out ->

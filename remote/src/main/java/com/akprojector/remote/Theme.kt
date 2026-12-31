@@ -1,4 +1,4 @@
-package com.genprojector.remote
+package com.akprojector.remote
 
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
@@ -15,9 +15,9 @@ import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.unit.dp
 
 /**
- * GenTV-inspired "Alpine Midnight" design system for GenProjector Remote.
+ * GenTV-inspired "Alpine Midnight" design system for AkProjector Remote.
  */
-object GenTheme {
+object AkTheme {
     val BgTop = Color(0xFF13203A)
     val BgMid = Color(0xFF0C1220)
     val BgBottom = Color(0xFF070B13)
@@ -56,9 +56,9 @@ fun AlpineBackdrop(content: @Composable () -> Unit) {
             .background(
                 Brush.verticalGradient(
                     colorStops = arrayOf(
-                        0.0f to GenTheme.BgTop,
-                        0.38f to GenTheme.BgMid,
-                        1.0f to GenTheme.BgBottom
+                        0.0f to AkTheme.BgTop,
+                        0.38f to AkTheme.BgMid,
+                        1.0f to AkTheme.BgBottom
                     )
                 )
             )
@@ -73,11 +73,11 @@ fun Modifier.glassSurface(
     accentBorder: Boolean = false
 ): Modifier = this
     .clip(shape)
-    .background(if (elevated) GenTheme.GlassElevated else GenTheme.Glass)
+    .background(if (elevated) AkTheme.GlassElevated else AkTheme.Glass)
     .border(
         BorderStroke(
             1.dp,
-            if (accentBorder) GenTheme.GlassBorderAccent else GenTheme.GlassBorder
+            if (accentBorder) AkTheme.GlassBorderAccent else AkTheme.GlassBorder
         ),
         shape
     )

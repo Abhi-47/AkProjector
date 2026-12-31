@@ -1,4 +1,4 @@
-package com.genprojector.remote
+package com.akprojector.remote
 
 import java.io.DataInputStream
 import java.io.OutputStream
@@ -37,7 +37,7 @@ object AdbTcpClient {
                 val input = DataInputStream(sock.getInputStream())
                 val out = sock.getOutputStream()
 
-                val banner = "host::genprojector-remote\u0000".toByteArray(StandardCharsets.UTF_8)
+                val banner = "host::akprojector-remote\u0000".toByteArray(StandardCharsets.UTF_8)
                 writePacket(out, A_CNXN, A_VERSION, MAX_DATA, banner)
                 val cnxn = readPacket(input) ?: return Result(false, "No CNXN response")
                 if (cnxn.cmd == A_AUTH) {
@@ -105,7 +105,7 @@ object AdbTcpClient {
                     val inp = DataInputStream(sock.getInputStream())
                     val output = sock.getOutputStream()
 
-                    val banner = "host::genproj-pad\u0000".toByteArray(StandardCharsets.UTF_8)
+                    val banner = "host::akproj-pad\u0000".toByteArray(StandardCharsets.UTF_8)
                     writePacket(output, A_CNXN, A_VERSION, MAX_DATA, banner)
                     val cnxn = readPacket(inp) ?: return false
                     if (cnxn.cmd != A_CNXN) return false
