@@ -1,4 +1,4 @@
-# AkProjector (v2.1.0 — tvOS 26 Liquid Glass Edition)
+# AkProjector (v2.1.2 — tvOS 26 Liquid Glass Edition)
 
 A **tvOS 26 Liquid Glass–inspired**, ultra-lightweight, ad-free **Android TV / Projector Launcher** paired with a **Companion Phone Remote, Trackpad, App Manager & Full Wi-Fi File Manager** — built as a standalone repository separate from **BtRelay** and **AkCast**.
 
@@ -11,7 +11,8 @@ A **tvOS 26 Liquid Glass–inspired**, ultra-lightweight, ad-free **Android TV /
 | **`AkProjector-Launcher.apk`** | Android TV / projector | **tvOS 26 Depth Clock**, concentric **Liquid Glass dock**, frosted **Control Center** (**BtRelay Start/Stop**, **RAM Cleaner**, **Boost YouTube**, **Focus Chart**, **HDMI**), **long-press OK / Menu → Remove App**, safe **BtRelay auto-start**, **Wi-Fi File Manager** (`HTTP :8765`), floating cursor overlay (`UDP :8767`) |
 | **`AkProjector-Remote.apk`** | Android phone | **Alpine Midnight** themed remote (**D-Pad**, **Visible Cursor + Swipe Trackpad**, **App Manager**, **Full Wi-Fi File Manager** for Internal & USB drives, **BtRelay Auto-Start** toggle, **tvOS Night / Golden** scenes) |
 
-## Key Features (v2.0.0)
+## Key Features (v2.1.2)
+- **Complete Context:** See [PROJECT_MEMORY.md](PROJECT_MEMORY.md) for all hardware specs, boot-safety rules, audit history, ports, and reconnect checklist.
 - **tvOS 26 Depth Clock & Liquid Glass Dock:** Giant translucent glass clock sitting **behind** the mountain peak foreground cutout (`Night` & `Golden` scenes, plus `Alpine`, `Silk`, `Dark`, or custom photo), single top-right Control Center button, and concentric rounded dock with floating focused app tooltip.
 - **Control Center (`Up` on dock or top-right `≡`):** Live **Wi-Fi IP**, **Bluetooth**, **Memory gauge + 1-tap Clean RAM**, **BtRelay Audio Start/Stop**, **Manual Focus Chart**, **Boost YouTube**, **HDMI Input**, **Settings**, **All Apps**, **Scene switcher**, **Focus on Boot toggle**.
 - **Remove / Uninstall Apps Directly on TV:** **Hold `OK`** or press **`Menu`** on any app tile (Dock or All Apps) for a glass action popup: **Open (Boost RAM)**, **Uninstall / Disable**, **App Info**. (Protected system packages like `nlprovision` / `overseaslauncher` can never be disabled accidentally.)
